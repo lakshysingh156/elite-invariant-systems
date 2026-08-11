@@ -169,6 +169,8 @@ src/
 - [x] Auto-incidents on breaking changes
 - [x] Scheduled spec monitoring via pg_cron + pg_net
   - verified via cron.job table.
+  - secret stored in Supabase Vault, not inline SQL.
+- [x] Unit tests for the diff engine + GitHub Actions CI
 - [x] Real GitHub PR bot (PAT + Octokit)
 - [ ] GitHub App (org-wide install) instead of PAT
 - [ ] Runtime traffic ingestion
