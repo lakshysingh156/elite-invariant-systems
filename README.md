@@ -111,8 +111,25 @@ server functions — no separate service.
 | `GITHUB_TOKEN` | GitHub PAT with `repo` scope, used to branch/commit/open PRs |
 | `LOVABLE_API_KEY` | AI Gateway access for the copilot |
 
+The cron job never embeds the monitor secret in SQL — it reads it at run time
+from Supabase Vault (`select decrypted_secret from vault.decrypted_secrets
+where name = 'monitor_webhook_secret'`). No migration file contains a plaintext
+secret.
+
 Genome scoring: start at 100, −15 per breaking change, −5 per risky, floored
 at 0. Status resolves to `breaking` → `drifting` → `stable`.
+
+## Tests
+
+```bash
+bun run test   # vitest run
+```
+
+`tests/openapi-diff.test.ts` covers the diff engine (9 cases: identical specs,
+new required fields, removals, type changes, enum shrink/growth, parameter
+requiredness, operation removal, severity rollups). CI runs the suite on every
+push and pull request to `main` via `.github/workflows/test.yml`.
+
 
 ## Getting started
 
