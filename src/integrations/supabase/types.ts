@@ -516,6 +516,10 @@ export type Database = {
         Args: { _org_id: string; _user_id: string }
         Returns: boolean
       }
+      set_vault_secret: {
+        Args: { p_name: string; p_value: string }
+        Returns: undefined
+      }
     }
     Enums: {
       api_kind: "internal" | "third-party"
