@@ -62,6 +62,21 @@ export const createApi = createServerFn({ method: "POST" })
   )
   .handler(async ({ context, data }) => {
     const orgId = await currentOrgId(context.supabase, context.userId);
+
+    // SSRF guard: only public https spec endpoints may be fetched by the server.
+    if (data.specUrl) {
+      const { assertPublicSpecUrl } = await import("./url-guard.server");
+      assertPublicSpecUrl(data.specUrl);
+    }
+
+    // Cross-tenant guard for the shared GitHub credential.
+    let githubRepo: string | null = null;
+    if (data.githubRepo) {
+      const { normalizeGithubRepo, assertRepoClaimable } = await import("./github-guard.server");
+      githubRepo = normalizeGithubRepo(data.githubRepo);
+      await assertRepoClaimable(githubRepo, orgId);
+    }
+
     const { data: row, error } = await context.supabase
       .from("apis")
       .insert({
@@ -69,7 +84,7 @@ export const createApi = createServerFn({ method: "POST" })
         name: data.name,
         base_url: data.baseUrl,
         spec_url: data.specUrl || null,
-        github_repo: data.githubRepo || null,
+        github_repo: githubRepo,
         kind: data.kind,
         owning_team: data.owningTeam ?? null,
         monitor_interval: data.monitorInterval,
@@ -80,6 +95,7 @@ export const createApi = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { id: row.id as string };
   });
+
 
 export const getApiDetail = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
