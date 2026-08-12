@@ -194,7 +194,12 @@ async function runSpecDiff(
       // Real GitHub PR with a migration note for the breaking changes.
       if (api.github_repo && process.env["GITHUB_TOKEN"]) {
         try {
+          const { isGithubRepoPermitted } = await import("./github-guard.server");
+          if (!isGithubRepoPermitted(api.github_repo as string)) {
+            throw new Error("Linked GitHub repository is not permitted for the shared token.");
+          }
           const { openBreakingChangePr } = await import("./github-pr.server");
+
           const pr = await openBreakingChangePr({
             repo: api.github_repo as string,
             apiName: api.name as string,
