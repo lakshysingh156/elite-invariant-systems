@@ -256,7 +256,11 @@ export async function applySpecDiff(
   // Validate before taking the lock so bad input never blocks the api.
   parseSpecText(specText);
 
-  const { data: claimed, error: claimErr } = await supabase.rpc("claim_api_processing", {
+  // The lock helpers are privileged (SECURITY DEFINER) and are no longer
+  // callable by end users — take/release the lock with the service-role client.
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+  const { data: claimed, error: claimErr } = await supabaseAdmin.rpc("claim_api_processing", {
     _api_id: apiId,
   });
   if (claimErr) throw new Error(claimErr.message);
@@ -267,9 +271,10 @@ export async function applySpecDiff(
   try {
     return await runSpecDiff(supabase, apiId, specText, versionLabel, source);
   } finally {
-    await supabase.rpc("release_api_processing", { _api_id: apiId });
+    await supabaseAdmin.rpc("release_api_processing", { _api_id: apiId });
   }
 }
+
 
 /** Whether an api row is due for a scheduled re-check, per its monitor_interval. */
 export function isDue(monitorInterval: string, lastChecked: string | null): boolean {

@@ -518,14 +518,6 @@ export type Database = {
     }
     Functions: {
       claim_api_processing: { Args: { _api_id: string }; Returns: boolean }
-      is_org_admin: {
-        Args: { _org_id: string; _user_id: string }
-        Returns: boolean
-      }
-      is_org_member: {
-        Args: { _org_id: string; _user_id: string }
-        Returns: boolean
-      }
       release_api_processing: { Args: { _api_id: string }; Returns: undefined }
     }
     Enums: {
