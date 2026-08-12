@@ -240,6 +240,37 @@ async function runSpecDiff(
   };
 }
 
+/**
+ * Concurrency-guarded entry point. Claims the api row via the
+ * claim_api_processing RPC (which also recovers locks older than 2 minutes)
+ * so a manual upload and a scheduled monitor run can never both write a new
+ * "current" version for the same api.
+ */
+export async function applySpecDiff(
+  supabase: any,
+  apiId: string,
+  specText: string,
+  versionLabel?: string,
+  source: "upload" | "monitor" = "upload",
+): Promise<ApplySpecDiffResult> {
+  // Validate before taking the lock so bad input never blocks the api.
+  parseSpecText(specText);
+
+  const { data: claimed, error: claimErr } = await supabase.rpc("claim_api_processing", {
+    _api_id: apiId,
+  });
+  if (claimErr) throw new Error(claimErr.message);
+  if (!claimed) {
+    throw new Error("Another spec check is already running for this API — try again shortly.");
+  }
+
+  try {
+    return await runSpecDiff(supabase, apiId, specText, versionLabel, source);
+  } finally {
+    await supabase.rpc("release_api_processing", { _api_id: apiId });
+  }
+}
+
 /** Whether an api row is due for a scheduled re-check, per its monitor_interval. */
 export function isDue(monitorInterval: string, lastChecked: string | null): boolean {
   if (!lastChecked) return true;
