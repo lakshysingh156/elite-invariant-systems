@@ -42,7 +42,26 @@ export async function openBreakingChangePr(opts: {
   const [owner, repo] = opts.repo.split("/");
   if (!owner || !repo) return null;
 
-  const octokit = new Octokit({ auth: token });
+  const octokit = new Octokit({ auth: token, request: { timeout: 15_000 } });
+
+  try {
+    return await createPr(octokit, owner, repo, opts);
+  } catch (e: any) {
+    const status = e?.status;
+    const remaining = e?.response?.headers?.["x-ratelimit-remaining"];
+    if ((status === 403 || status === 429) && String(remaining) === "0") {
+      throw new Error("GitHub rate limit hit — PR not created, will retry on next diff");
+    }
+    throw e;
+  }
+}
+
+async function createPr(
+  octokit: Octokit,
+  owner: string,
+  repo: string,
+  opts: { repo: string; apiName: string; versionLabel: string; changes: BreakingChange[] },
+): Promise<{ url: string; number: number }> {
 
   const { data: repoInfo } = await octokit.repos.get({ owner, repo });
   const base = repoInfo.default_branch;
