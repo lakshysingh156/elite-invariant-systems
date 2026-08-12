@@ -26,7 +26,15 @@ export function parseSpecText(specText: string): any {
   } catch {
     throw new Error("Unable to parse spec — please provide valid JSON OpenAPI.");
   }
-  if (!spec || typeof spec !== "object") throw new Error("Spec must be a JSON object.");
+  if (!spec || typeof spec !== "object" || Array.isArray(spec))
+    throw new Error("Spec must be a JSON object.");
+
+  const hasVersionField =
+    typeof spec.openapi === "string" || typeof spec.swagger === "string";
+  const hasPaths = spec.paths && typeof spec.paths === "object" && !Array.isArray(spec.paths);
+  if (!hasVersionField || !hasPaths) {
+    throw new Error("Doesn't look like a valid OpenAPI spec (missing openapi/paths).");
+  }
   return spec;
 }
 
