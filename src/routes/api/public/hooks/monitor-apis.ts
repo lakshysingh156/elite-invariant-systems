@@ -47,10 +47,12 @@ export const Route = createFileRoute("/api/public/hooks/monitor-apis")({
             const timer = setTimeout(() => controller.abort(), 10_000);
             let specText: string;
             try {
-              const res = await fetch(api.spec_url as string, {
+              // SSRF-safe: https-only, public hosts only, redirects re-validated.
+              const res = await safeSpecFetch(api.spec_url as string, {
                 headers: { accept: "application/json" },
                 signal: controller.signal,
               });
+
               if (!res.ok) throw new Error(`Spec fetch failed with HTTP ${res.status}`);
 
               const declared = Number(res.headers.get("content-length") ?? "");
