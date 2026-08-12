@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, Loader2, Upload } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Loader2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader, PageBody, Panel } from "@/components/dashboard/page-shell";
 import { StatusBadge, SeverityPill } from "@/components/ui-kit/status-badge";
@@ -133,6 +133,15 @@ function ApiDetail() {
         }
       />
       <PageBody className="space-y-6">
+        {api.last_check_error && (
+          <div className="flex items-start gap-2.5 rounded-xl border border-breaking/30 bg-breaking/5 px-4 py-3 text-sm">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-breaking" />
+            <span className="text-muted-foreground">
+              Last automated check failed:{" "}
+              <span className="font-mono text-xs text-foreground">{api.last_check_error}</span>
+            </span>
+          </div>
+        )}
         <div className="grid gap-4 rounded-xl border border-hairline bg-surface/60 p-5 sm:grid-cols-[auto_1fr_auto] sm:items-center">
           <div className="flex items-center gap-4">
             <GenomeRing score={api.genome} size={68} stroke={5} />

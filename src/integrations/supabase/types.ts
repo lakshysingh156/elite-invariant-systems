@@ -69,12 +69,15 @@ export type Database = {
           genome: number
           github_repo: string | null
           id: string
+          is_processing: boolean
           kind: Database["public"]["Enums"]["api_kind"]
+          last_check_error: string | null
           last_checked: string | null
           monitor_interval: string
           name: string
           org_id: string
           owning_team: string | null
+          processing_started_at: string | null
           spec_url: string | null
           status: Database["public"]["Enums"]["api_status"]
           tags: string[]
@@ -87,12 +90,15 @@ export type Database = {
           genome?: number
           github_repo?: string | null
           id?: string
+          is_processing?: boolean
           kind?: Database["public"]["Enums"]["api_kind"]
+          last_check_error?: string | null
           last_checked?: string | null
           monitor_interval?: string
           name: string
           org_id: string
           owning_team?: string | null
+          processing_started_at?: string | null
           spec_url?: string | null
           status?: Database["public"]["Enums"]["api_status"]
           tags?: string[]
@@ -105,12 +111,15 @@ export type Database = {
           genome?: number
           github_repo?: string | null
           id?: string
+          is_processing?: boolean
           kind?: Database["public"]["Enums"]["api_kind"]
+          last_check_error?: string | null
           last_checked?: string | null
           monitor_interval?: string
           name?: string
           org_id?: string
           owning_team?: string | null
+          processing_started_at?: string | null
           spec_url?: string | null
           status?: Database["public"]["Enums"]["api_status"]
           tags?: string[]
@@ -508,6 +517,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_api_processing: { Args: { _api_id: string }; Returns: boolean }
       is_org_admin: {
         Args: { _org_id: string; _user_id: string }
         Returns: boolean
@@ -516,6 +526,7 @@ export type Database = {
         Args: { _org_id: string; _user_id: string }
         Returns: boolean
       }
+      release_api_processing: { Args: { _api_id: string }; Returns: undefined }
     }
     Enums: {
       api_kind: "internal" | "third-party"

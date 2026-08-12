@@ -37,13 +37,39 @@ export const Route = createFileRoute("/api/public/hooks/monitor-apis")({
 
         const results: Array<Record<string, unknown>> = [];
 
+        const MAX_BYTES = 2 * 1024 * 1024;
+
         for (const api of due) {
           try {
-            const res = await fetch(api.spec_url as string, {
-              headers: { accept: "application/json" },
-            });
-            if (!res.ok) throw new Error(`Spec fetch failed with HTTP ${res.status}`);
-            const specText = await res.text();
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 10_000);
+            let specText: string;
+            try {
+              const res = await fetch(api.spec_url as string, {
+                headers: { accept: "application/json" },
+                signal: controller.signal,
+              });
+              if (!res.ok) throw new Error(`Spec fetch failed with HTTP ${res.status}`);
+
+              const declared = Number(res.headers.get("content-length") ?? "");
+              if (Number.isFinite(declared) && declared > MAX_BYTES) {
+                controller.abort();
+                throw new Error("Spec too large (over 2MB) — refusing to download.");
+              }
+
+              const buf = await res.arrayBuffer();
+              if (buf.byteLength > MAX_BYTES) {
+                throw new Error("Spec too large (over 2MB) — refusing to parse.");
+              }
+              specText = new TextDecoder().decode(buf);
+            } catch (err) {
+              if (err instanceof Error && err.name === "AbortError") {
+                throw new Error("Spec fetch timed out after 10s.");
+              }
+              throw err;
+            } finally {
+              clearTimeout(timer);
+            }
 
             const out = await applySpecDiff(
               supabaseAdmin,
@@ -52,6 +78,10 @@ export const Route = createFileRoute("/api/public/hooks/monitor-apis")({
               undefined,
               "monitor",
             );
+            await supabaseAdmin
+              .from("apis")
+              .update({ last_check_error: null })
+              .eq("id", api.id);
             results.push({
               apiId: api.id,
               name: api.name,
@@ -62,17 +92,13 @@ export const Route = createFileRoute("/api/public/hooks/monitor-apis")({
               incidentId: out.incidentId,
             });
           } catch (e) {
+            const message = e instanceof Error ? e.message : "Unknown error";
             // Always mark the API as checked, even when the pull or parse failed.
             await supabaseAdmin
               .from("apis")
-              .update({ last_checked: new Date().toISOString() })
+              .update({ last_checked: new Date().toISOString(), last_check_error: message })
               .eq("id", api.id);
-            results.push({
-              apiId: api.id,
-              name: api.name,
-              ok: false,
-              error: e instanceof Error ? e.message : "Unknown error",
-            });
+            results.push({ apiId: api.id, name: api.name, ok: false, error: message });
           }
         }
 
