@@ -19,6 +19,8 @@ export const Route = createFileRoute("/api/public/hooks/monitor-apis")({
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { applySpecDiff, isDue } = await import("@/lib/apply-spec-diff.server");
+        const { safeSpecFetch } = await import("@/lib/url-guard.server");
+
 
         const { data: apis, error } = await supabaseAdmin
           .from("apis")
