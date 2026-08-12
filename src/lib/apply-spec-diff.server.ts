@@ -49,7 +49,7 @@ function flattenOperations(spec: any) {
   return flat;
 }
 
-export async function applySpecDiff(
+async function runSpecDiff(
   supabase: any,
   apiId: string,
   specText: string,
