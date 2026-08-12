@@ -171,13 +171,28 @@ export const updateApiSettings = createServerFn({ method: "POST" })
       .parse(raw),
   )
   .handler(async ({ context, data }) => {
+    const orgId = await currentOrgId(context.supabase, context.userId);
+
+    if (data.specUrl) {
+      const { assertPublicSpecUrl } = await import("./url-guard.server");
+      assertPublicSpecUrl(data.specUrl);
+    }
+
+    let githubRepo: string | null = null;
+    if (data.githubRepo) {
+      const { normalizeGithubRepo, assertRepoClaimable } = await import("./github-guard.server");
+      githubRepo = normalizeGithubRepo(data.githubRepo);
+      await assertRepoClaimable(githubRepo, orgId, data.apiId);
+    }
+
     const { error } = await context.supabase
       .from("apis")
-      .update({ spec_url: data.specUrl, github_repo: data.githubRepo ?? null })
+      .update({ spec_url: data.specUrl, github_repo: githubRepo })
       .eq("id", data.apiId);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
 
 
 /** Real data behind the GitHub Integration page. */
