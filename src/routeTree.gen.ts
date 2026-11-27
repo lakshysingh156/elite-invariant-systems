@@ -9,59 +9,40 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as DashboardRouteImport } from './routes/_dashboard'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as DashboardSettingsRouteImport } from './routes/_dashboard.settings'
-import { Route as DashboardGraphRouteImport } from './routes/_dashboard.graph'
-import { Route as DashboardGithubRouteImport } from './routes/_dashboard.github'
-import { Route as DashboardDriftRouteImport } from './routes/_dashboard.drift'
-import { Route as DashboardDashboardRouteImport } from './routes/_dashboard.dashboard'
-import { Route as DashboardCopilotRouteImport } from './routes/_dashboard.copilot'
+import { Route as DashboardRouteImport } from './routes/_dashboard'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DashboardContractRouteImport } from './routes/_dashboard.contract'
-import { Route as DashboardIncidentsIndexRouteImport } from './routes/_dashboard.incidents.index'
+import { Route as DashboardCopilotRouteImport } from './routes/_dashboard.copilot'
+import { Route as DashboardDashboardRouteImport } from './routes/_dashboard.dashboard'
+import { Route as DashboardDriftRouteImport } from './routes/_dashboard.drift'
+import { Route as DashboardGithubRouteImport } from './routes/_dashboard.github'
+import { Route as DashboardGraphRouteImport } from './routes/_dashboard.graph'
+import { Route as DashboardSettingsRouteImport } from './routes/_dashboard.settings'
 import { Route as DashboardApisIndexRouteImport } from './routes/_dashboard.apis.index'
-import { Route as DashboardIncidentsIncidentIdRouteImport } from './routes/_dashboard.incidents.$incidentId'
 import { Route as DashboardApisApiIdRouteImport } from './routes/_dashboard.apis.$apiId'
+import { Route as DashboardIncidentsIndexRouteImport } from './routes/_dashboard.incidents.index'
+import { Route as DashboardIncidentsIncidentIdRouteImport } from './routes/_dashboard.incidents.$incidentId'
 import { Route as ApiPublicHooksMonitorApisRouteImport } from './routes/api/public/hooks/monitor-apis'
+import { Route as ApiPublicHooksRuntimeRouteImport } from './routes/api/public/hooks/runtime'
 
-const AuthRoute = AuthRouteImport.update({
-  id: '/auth',
-  path: '/auth',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
   id: '/_dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardGraphRoute = DashboardGraphRouteImport.update({
-  id: '/graph',
-  path: '/graph',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardGithubRoute = DashboardGithubRouteImport.update({
-  id: '/github',
-  path: '/github',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardDriftRoute = DashboardDriftRouteImport.update({
-  id: '/drift',
-  path: '/drift',
-  getParentRoute: () => DashboardRoute,
-} as any)
-const DashboardDashboardRoute = DashboardDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
+const DashboardContractRoute = DashboardContractRouteImport.update({
+  id: '/contract',
+  path: '/contract',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardCopilotRoute = DashboardCopilotRouteImport.update({
@@ -69,19 +50,44 @@ const DashboardCopilotRoute = DashboardCopilotRouteImport.update({
   path: '/copilot',
   getParentRoute: () => DashboardRoute,
 } as any)
-const DashboardContractRoute = DashboardContractRouteImport.update({
-  id: '/contract',
-  path: '/contract',
+const DashboardDashboardRoute = DashboardDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => DashboardRoute,
 } as any)
-const DashboardIncidentsIndexRoute = DashboardIncidentsIndexRouteImport.update({
-  id: '/incidents/',
-  path: '/incidents/',
+const DashboardDriftRoute = DashboardDriftRouteImport.update({
+  id: '/drift',
+  path: '/drift',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardGithubRoute = DashboardGithubRouteImport.update({
+  id: '/github',
+  path: '/github',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardGraphRoute = DashboardGraphRouteImport.update({
+  id: '/graph',
+  path: '/graph',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardApisIndexRoute = DashboardApisIndexRouteImport.update({
   id: '/apis/',
   path: '/apis/',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardApisApiIdRoute = DashboardApisApiIdRouteImport.update({
+  id: '/apis/$apiId',
+  path: '/apis/$apiId',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardIncidentsIndexRoute = DashboardIncidentsIndexRouteImport.update({
+  id: '/incidents/',
+  path: '/incidents/',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardIncidentsIncidentIdRoute =
@@ -90,17 +96,17 @@ const DashboardIncidentsIncidentIdRoute =
     path: '/incidents/$incidentId',
     getParentRoute: () => DashboardRoute,
   } as any)
-const DashboardApisApiIdRoute = DashboardApisApiIdRouteImport.update({
-  id: '/apis/$apiId',
-  path: '/apis/$apiId',
-  getParentRoute: () => DashboardRoute,
-} as any)
 const ApiPublicHooksMonitorApisRoute =
   ApiPublicHooksMonitorApisRouteImport.update({
     id: '/api/public/hooks/monitor-apis',
     path: '/api/public/hooks/monitor-apis',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksRuntimeRoute = ApiPublicHooksRuntimeRouteImport.update({
+  id: '/api/public/hooks/runtime',
+  path: '/api/public/hooks/runtime',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -117,6 +123,7 @@ export interface FileRoutesByFullPath {
   '/apis/': typeof DashboardApisIndexRoute
   '/incidents/': typeof DashboardIncidentsIndexRoute
   '/api/public/hooks/monitor-apis': typeof ApiPublicHooksMonitorApisRoute
+  '/api/public/hooks/runtime': typeof ApiPublicHooksRuntimeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -133,6 +140,7 @@ export interface FileRoutesByTo {
   '/apis': typeof DashboardApisIndexRoute
   '/incidents': typeof DashboardIncidentsIndexRoute
   '/api/public/hooks/monitor-apis': typeof ApiPublicHooksMonitorApisRoute
+  '/api/public/hooks/runtime': typeof ApiPublicHooksRuntimeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -151,6 +159,7 @@ export interface FileRoutesById {
   '/_dashboard/apis/': typeof DashboardApisIndexRoute
   '/_dashboard/incidents/': typeof DashboardIncidentsIndexRoute
   '/api/public/hooks/monitor-apis': typeof ApiPublicHooksMonitorApisRoute
+  '/api/public/hooks/runtime': typeof ApiPublicHooksRuntimeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -169,6 +178,7 @@ export interface FileRouteTypes {
     | '/apis/'
     | '/incidents/'
     | '/api/public/hooks/monitor-apis'
+    | '/api/public/hooks/runtime'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -185,6 +195,7 @@ export interface FileRouteTypes {
     | '/apis'
     | '/incidents'
     | '/api/public/hooks/monitor-apis'
+    | '/api/public/hooks/runtime'
   id:
     | '__root__'
     | '/'
@@ -202,6 +213,7 @@ export interface FileRouteTypes {
     | '/_dashboard/apis/'
     | '/_dashboard/incidents/'
     | '/api/public/hooks/monitor-apis'
+    | '/api/public/hooks/runtime'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -209,15 +221,16 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRouteWithChildren
   AuthRoute: typeof AuthRoute
   ApiPublicHooksMonitorApisRoute: typeof ApiPublicHooksMonitorApisRoute
+  ApiPublicHooksRuntimeRoute: typeof ApiPublicHooksRuntimeRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_dashboard': {
@@ -227,46 +240,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_dashboard/settings': {
-      id: '/_dashboard/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof DashboardSettingsRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/_dashboard/graph': {
-      id: '/_dashboard/graph'
-      path: '/graph'
-      fullPath: '/graph'
-      preLoaderRoute: typeof DashboardGraphRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/_dashboard/github': {
-      id: '/_dashboard/github'
-      path: '/github'
-      fullPath: '/github'
-      preLoaderRoute: typeof DashboardGithubRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/_dashboard/drift': {
-      id: '/_dashboard/drift'
-      path: '/drift'
-      fullPath: '/drift'
-      preLoaderRoute: typeof DashboardDriftRouteImport
-      parentRoute: typeof DashboardRoute
-    }
-    '/_dashboard/dashboard': {
-      id: '/_dashboard/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof DashboardDashboardRouteImport
+    '/_dashboard/contract': {
+      id: '/_dashboard/contract'
+      path: '/contract'
+      fullPath: '/contract'
+      preLoaderRoute: typeof DashboardContractRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/_dashboard/copilot': {
@@ -276,18 +261,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardCopilotRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/_dashboard/contract': {
-      id: '/_dashboard/contract'
-      path: '/contract'
-      fullPath: '/contract'
-      preLoaderRoute: typeof DashboardContractRouteImport
+    '/_dashboard/dashboard': {
+      id: '/_dashboard/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardDashboardRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/_dashboard/incidents/': {
-      id: '/_dashboard/incidents/'
-      path: '/incidents'
-      fullPath: '/incidents/'
-      preLoaderRoute: typeof DashboardIncidentsIndexRouteImport
+    '/_dashboard/drift': {
+      id: '/_dashboard/drift'
+      path: '/drift'
+      fullPath: '/drift'
+      preLoaderRoute: typeof DashboardDriftRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/_dashboard/github': {
+      id: '/_dashboard/github'
+      path: '/github'
+      fullPath: '/github'
+      preLoaderRoute: typeof DashboardGithubRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/_dashboard/graph': {
+      id: '/_dashboard/graph'
+      path: '/graph'
+      fullPath: '/graph'
+      preLoaderRoute: typeof DashboardGraphRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/_dashboard/settings': {
+      id: '/_dashboard/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof DashboardSettingsRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/_dashboard/apis/': {
@@ -297,13 +303,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardApisIndexRouteImport
       parentRoute: typeof DashboardRoute
     }
-    '/_dashboard/incidents/$incidentId': {
-      id: '/_dashboard/incidents/$incidentId'
-      path: '/incidents/$incidentId'
-      fullPath: '/incidents/$incidentId'
-      preLoaderRoute: typeof DashboardIncidentsIncidentIdRouteImport
-      parentRoute: typeof DashboardRoute
-    }
     '/_dashboard/apis/$apiId': {
       id: '/_dashboard/apis/$apiId'
       path: '/apis/$apiId'
@@ -311,11 +310,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardApisApiIdRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/_dashboard/incidents/': {
+      id: '/_dashboard/incidents/'
+      path: '/incidents'
+      fullPath: '/incidents/'
+      preLoaderRoute: typeof DashboardIncidentsIndexRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/_dashboard/incidents/$incidentId': {
+      id: '/_dashboard/incidents/$incidentId'
+      path: '/incidents/$incidentId'
+      fullPath: '/incidents/$incidentId'
+      preLoaderRoute: typeof DashboardIncidentsIncidentIdRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/api/public/hooks/monitor-apis': {
       id: '/api/public/hooks/monitor-apis'
       path: '/api/public/hooks/monitor-apis'
       fullPath: '/api/public/hooks/monitor-apis'
       preLoaderRoute: typeof ApiPublicHooksMonitorApisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/runtime': {
+      id: '/api/public/hooks/runtime'
+      path: '/api/public/hooks/runtime'
+      fullPath: '/api/public/hooks/runtime'
+      preLoaderRoute: typeof ApiPublicHooksRuntimeRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -358,6 +378,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRouteWithChildren,
   AuthRoute: AuthRoute,
   ApiPublicHooksMonitorApisRoute: ApiPublicHooksMonitorApisRoute,
+  ApiPublicHooksRuntimeRoute: ApiPublicHooksRuntimeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

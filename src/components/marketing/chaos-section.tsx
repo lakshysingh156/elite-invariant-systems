@@ -11,8 +11,9 @@ const without = [
 const withInv = [
   { t: "03:42", text: "Invariant detects the Stripe contract change" },
   { t: "03:42", text: "Impact analysis: 3 services, 12 endpoints" },
-  { t: "03:43", text: "Root cause + patch PR drafted by Copilot" },
-  { t: "03:45", text: "Patch reviewed & merged — zero downtime" },
+  { t: "03:43", text: "Consumer impact mapped from registered dependencies" },
+  { t: "03:45", text: "Migration plan exported for engineer review" },
+  { t: "03:50", text: "Fix reviewed and deployed by the team" },
 ];
 
 function Panel({
@@ -51,18 +52,14 @@ function Panel({
             transition={{ delay: delay + 0.15 + i * 0.09, duration: 0.4 }}
             className="flex items-start gap-3 font-mono text-[13px]"
           >
-            <span className="shrink-0 text-muted-foreground/60 tabular-nums">
-              {r.t}
-            </span>
+            <span className="shrink-0 text-muted-foreground/60 tabular-nums">{r.t}</span>
             <span className={tone}>{r.text}</span>
           </motion.li>
         ))}
       </ul>
       <div className="mt-6 flex items-center justify-between border-t border-hairline pt-4">
-        <span className="text-sm text-muted-foreground">Total damage</span>
-        <span className={`font-mono text-sm font-semibold ${totalTone}`}>
-          {total}
-        </span>
+        <span className="text-sm text-muted-foreground">Outcome</span>
+        <span className={`font-mono text-sm font-semibold ${totalTone}`}>{total}</span>
       </div>
     </motion.div>
   );
@@ -73,7 +70,7 @@ export function ChaosSection() {
     <section className="relative py-24 sm:py-32">
       <div className="mx-auto max-w-5xl px-6">
         <div className="text-center">
-          <Eyebrow>Built for peace of mind</Eyebrow>
+          <Eyebrow>Illustrative incident workflow</Eyebrow>
           <h2 className="mx-auto mt-5 max-w-2xl text-balance text-4xl font-bold tracking-[-0.02em] sm:text-5xl">
             One API change.
             <br />
@@ -93,7 +90,7 @@ export function ChaosSection() {
             label="With Invariant"
             rows={withInv}
             tone="text-stable/90"
-            total="$0 · 0 min"
+            total="Evidence ready for review"
             totalTone="text-stable"
             delay={0.12}
           />

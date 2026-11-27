@@ -89,11 +89,7 @@ export function CommandPalette({
         <CommandEmpty>No results found.</CommandEmpty>
         <CommandGroup heading="Navigate">
           {routes.map((r) => (
-            <CommandItem
-              key={r.to}
-              value={`nav ${r.label}`}
-              onSelect={() => go(r.to)}
-            >
+            <CommandItem key={r.to} value={`nav ${r.label}`} onSelect={() => go(r.to)}>
               <r.icon className="mr-2 h-4 w-4 text-muted-foreground" />
               {r.label}
             </CommandItem>
@@ -101,32 +97,32 @@ export function CommandPalette({
         </CommandGroup>
         <CommandSeparator />
         <CommandGroup heading="APIs">
-          {apis.slice(0, 6).map((a: any) => (
+          {apis.slice(0, 6).map((api) => (
             <CommandItem
-              key={a.id}
-              value={`api ${a.name}`}
-              onSelect={() => go("/apis/$apiId", { apiId: a.id })}
+              key={api.id}
+              value={`api ${api.name}`}
+              onSelect={() => go("/apis/$apiId", { apiId: api.id })}
             >
               <Boxes className="mr-2 h-4 w-4 text-muted-foreground" />
-              {a.name}
+              {api.name}
               <span className="ml-auto font-mono text-xs text-muted-foreground">
-                genome {a.genome}
+                genome {api.genome}
               </span>
             </CommandItem>
           ))}
         </CommandGroup>
         <CommandSeparator />
         <CommandGroup heading="Incidents">
-          {incidents.slice(0, 5).map((i: any) => (
+          {incidents.slice(0, 5).map((incident) => (
             <CommandItem
-              key={i.id}
-              value={`incident ${i.code} ${i.title}`}
-              onSelect={() => go("/incidents/$incidentId", { incidentId: i.id })}
+              key={incident.id}
+              value={`incident ${incident.code} ${incident.title}`}
+              onSelect={() => go("/incidents/$incidentId", { incidentId: incident.id })}
             >
               <AlertTriangle className="mr-2 h-4 w-4 text-muted-foreground" />
-              <span className="truncate">{i.title}</span>
+              <span className="truncate">{incident.title}</span>
               <span className="ml-auto font-mono text-xs text-muted-foreground">
-                {i.code}
+                {incident.code}
               </span>
             </CommandItem>
           ))}

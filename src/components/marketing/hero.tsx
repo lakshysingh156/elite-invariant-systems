@@ -27,7 +27,7 @@ export function Hero() {
 
       <div className="relative mx-auto max-w-4xl px-6 text-center">
         <motion.div variants={fade} custom={0} initial="hidden" animate="show">
-          <Eyebrow>V1.0 — AI Reliability Engineer</Eyebrow>
+          <Eyebrow>API contract &amp; runtime reliability</Eyebrow>
         </motion.div>
 
         <motion.h1
@@ -39,9 +39,9 @@ export function Hero() {
         >
           Your APIs evolve.
           <br />
-          <span className="text-foreground-dim">Invariant makes sure</span>
+          <span className="text-foreground-dim">Invariant shows you</span>
           <br />
-          they don&apos;t break.
+          what could break.
         </motion.h1>
 
         <motion.p
@@ -51,9 +51,8 @@ export function Hero() {
           animate="show"
           className="mx-auto mt-7 max-w-xl text-balance text-base leading-relaxed text-muted-foreground sm:text-lg"
         >
-          The reliability engineer for every API your team depends on. Detect
-          contract &amp; runtime drift, map the exact blast radius, and
-          investigate with an AI copilot — before production does.
+          Compare OpenAPI contracts, analyze runtime latency and errors, and map the consumers that
+          could be affected by a breaking change — with evidence your team can review and act on.
         </motion.p>
 
         <motion.div
@@ -75,7 +74,7 @@ export function Hero() {
             className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface/60 px-5 py-2.5 text-sm font-medium text-foreground backdrop-blur transition-colors hover:bg-surface"
           >
             <BookText className="h-4 w-4" />
-            Live demo
+            Open dashboard
           </Link>
         </motion.div>
 
@@ -87,12 +86,12 @@ export function Hero() {
           className="mt-14 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 font-mono text-xs text-muted-foreground"
         >
           <span className="inline-flex items-center gap-2">
-            <StatusBadge status="stable" label="8 APIs stable" pulse />
+            <StatusBadge status="stable" label="Semantic monitoring" pulse />
           </span>
           <span className="hidden h-3 w-px bg-hairline sm:block" />
           <span>semantic diff, not string diff</span>
           <span className="hidden h-3 w-px bg-hairline sm:block" />
-          <span>self-hosted first</span>
+          <span>bring your own Supabase</span>
         </motion.div>
       </div>
     </section>

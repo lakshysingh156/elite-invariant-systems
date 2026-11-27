@@ -93,9 +93,10 @@ const toneText: Record<Ev["kind"], string> = {
 
 function nowClock() {
   const d = new Date();
-  return `${String(d.getUTCHours()).padStart(2, "0")}:${String(
-    d.getUTCMinutes(),
-  ).padStart(2, "0")}:${String(d.getUTCSeconds()).padStart(2, "0")}`;
+  return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(
+    2,
+    "0",
+  )}:${String(d.getUTCSeconds()).padStart(2, "0")}`;
 }
 
 export function LiveTimeline() {
@@ -104,12 +105,7 @@ export function LiveTimeline() {
   useEffect(() => {
     const t = setInterval(() => {
       const p = pool[Math.floor(Math.random() * pool.length)];
-      setEvents((prev) =>
-        [
-          { ...p, id: `e${Date.now()}`, at: nowClock() },
-          ...prev,
-        ].slice(0, 8),
-      );
+      setEvents((prev) => [{ ...p, id: `e${Date.now()}`, at: nowClock() }, ...prev].slice(0, 8));
     }, 4200);
     return () => clearInterval(t);
   }, []);
@@ -150,14 +146,10 @@ export function LiveTimeline() {
                   i === 0 && "live-dot",
                 )}
               />
-              <span className="font-mono text-xs tabular-nums text-muted-foreground">
-                {ev.at}
-              </span>
+              <span className="font-mono text-xs tabular-nums text-muted-foreground">{ev.at}</span>
               <div className="min-w-0">
                 <div className="flex items-baseline gap-2">
-                  <span className="truncate text-sm font-medium">
-                    {ev.label}
-                  </span>
+                  <span className="truncate text-sm font-medium">{ev.label}</span>
                   <span
                     className={cn(
                       "font-mono text-[10px] uppercase tracking-wider",

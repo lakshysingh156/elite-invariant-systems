@@ -16,6 +16,7 @@ export async function chatCompletion(opts: {
 
   const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
     method: "POST",
+    signal: AbortSignal.timeout(20_000),
     headers: {
       "Content-Type": "application/json",
       "Lovable-API-Key": key,
@@ -29,10 +30,10 @@ export async function chatCompletion(opts: {
   });
 
   if (!res.ok) {
-    const body = await res.text().catch(() => "");
     if (res.status === 429) throw new Error("AI rate limit reached — try again in a moment.");
-    if (res.status === 402) throw new Error("AI credits exhausted — add credits to your Lovable workspace to continue.");
-    throw new Error(`AI gateway error ${res.status}: ${body.slice(0, 300)}`);
+    if (res.status === 402)
+      throw new Error("AI credits exhausted — add credits to your Lovable workspace to continue.");
+    throw new Error(`AI gateway error ${res.status}.`);
   }
 
   const json = (await res.json()) as {

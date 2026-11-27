@@ -1,15 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import {
-  Sparkles,
-  Loader2,
-  AlertOctagon,
-  Radio,
-  Plus,
-  Boxes,
-  Activity,
-} from "lucide-react";
+import { Sparkles, Loader2, AlertOctagon, Radio, Plus, Boxes, Activity } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader, PageBody, Panel } from "@/components/dashboard/page-shell";
 import { GenomeRing } from "@/components/ui-kit/metrics";
@@ -49,7 +41,7 @@ function Overview() {
   });
 
   const seedMut = useMutation({
-    mutationFn: () => seedFn({ data: {} as any }),
+    mutationFn: () => seedFn(),
     onSuccess: (res) => {
       toast.success(res.skipped ? res.message : `Seeded ${res.apis} APIs`);
       qc.invalidateQueries();
@@ -73,7 +65,6 @@ function Overview() {
   return (
     <>
       <PageHeader
-        eyebrow="Production · live"
         title="Reliability overview"
         description="Contract & runtime health across every API your team depends on."
         actions={
@@ -141,10 +132,29 @@ function Overview() {
 
         {/* KPI strip */}
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-hairline bg-hairline sm:grid-cols-3 lg:grid-cols-6">
-          <Kpi label="APIs monitored" value={String(stats.apiCount)} sub={`${stats.vendorCount} vendor · ${stats.internalCount} internal`} />
-          <Kpi label="Avg genome" value={String(stats.avgGenome)} sub="stability score" tone={stats.avgGenome >= 90 ? "stable" : stats.avgGenome >= 75 ? "drift" : "breaking"} />
-          <Kpi label="Open incidents" value={String(stats.openIncidents)} sub="requires triage" tone={stats.openIncidents > 0 ? "breaking" : "stable"} />
-          <Kpi label="Breaking (30d)" value={String(stats.breaking30d)} sub={`${stats.risky30d} risky`} tone={stats.breaking30d > 0 ? "breaking" : "stable"} />
+          <Kpi
+            label="APIs monitored"
+            value={String(stats.apiCount)}
+            sub={`${stats.vendorCount} vendor · ${stats.internalCount} internal`}
+          />
+          <Kpi
+            label="Avg genome"
+            value={String(stats.avgGenome)}
+            sub="stability score"
+            tone={stats.avgGenome >= 90 ? "stable" : stats.avgGenome >= 75 ? "drift" : "breaking"}
+          />
+          <Kpi
+            label="Open incidents"
+            value={String(stats.openIncidents)}
+            sub="requires triage"
+            tone={stats.openIncidents > 0 ? "breaking" : "stable"}
+          />
+          <Kpi
+            label="Breaking (30d)"
+            value={String(stats.breaking30d)}
+            sub={`${stats.risky30d} risky`}
+            tone={stats.breaking30d > 0 ? "breaking" : "stable"}
+          />
           <Kpi label="Contract changes" value={String(stats.changes30d)} sub="past 30 days" />
           <Kpi label="Dependencies" value={String(stats.dependencyCount)} sub="service edges" />
         </div>
@@ -157,7 +167,7 @@ function Overview() {
                 <div className="p-6 text-center text-sm text-muted-foreground">No APIs yet.</div>
               ) : (
                 <div className="divide-y divide-hairline">
-                  {apis.slice(0, 8).map((a: any) => (
+                  {apis.slice(0, 8).map((a) => (
                     <button
                       key={a.id}
                       onClick={() => navigate({ to: "/apis/$apiId", params: { apiId: a.id } })}
@@ -167,13 +177,20 @@ function Overview() {
                       <div className="min-w-0">
                         <div className="truncate text-sm font-medium">{a.name}</div>
                         <div className="truncate font-mono text-[11px] text-muted-foreground">
-                          {a.kind} · {a.last_checked ? `checked ${timeAgo(a.last_checked)}` : "not scanned yet"}
+                          {a.kind} ·{" "}
+                          {a.last_checked
+                            ? `checked ${timeAgo(a.last_checked)}`
+                            : "not scanned yet"}
                         </div>
                       </div>
                       <span
                         className={cn(
                           "font-mono text-sm tabular-nums",
-                          a.genome >= 90 ? "text-stable" : a.genome >= 75 ? "text-drift" : "text-breaking",
+                          a.genome >= 90
+                            ? "text-stable"
+                            : a.genome >= 75
+                              ? "text-drift"
+                              : "text-breaking",
                         )}
                       >
                         {a.genome ?? "—"}
@@ -185,28 +202,50 @@ function Overview() {
               )}
             </Panel>
 
-            <Panel title="Recent contract changes" action={<Link to="/apis" className="font-mono text-[11px] text-muted-foreground hover:text-foreground">All APIs →</Link>}>
+            <Panel
+              title="Recent contract changes"
+              action={
+                <Link
+                  to="/apis"
+                  className="font-mono text-[11px] text-muted-foreground hover:text-foreground"
+                >
+                  All APIs →
+                </Link>
+              }
+            >
               {recentChanges.length === 0 ? (
                 <div className="p-6 text-center text-sm text-muted-foreground">
                   No contract changes yet. Upload an OpenAPI spec to see diffs here.
                 </div>
               ) : (
                 <div className="divide-y divide-hairline">
-                  {recentChanges.slice(0, 8).map((c: any) => (
-                    <div key={c.id} className="grid grid-cols-[auto_1fr_auto] items-center gap-3 px-4 py-2.5">
-                      <span className={cn("rounded px-1.5 py-0.5 font-mono text-[10px] uppercase", changeChip[c.severity])}>
+                  {recentChanges.slice(0, 8).map((c) => (
+                    <div
+                      key={c.id}
+                      className="grid grid-cols-[auto_1fr_auto] items-center gap-3 px-4 py-2.5"
+                    >
+                      <span
+                        className={cn(
+                          "rounded px-1.5 py-0.5 font-mono text-[10px] uppercase",
+                          changeChip[c.severity],
+                        )}
+                      >
                         {c.severity}
                       </span>
                       <div className="min-w-0">
                         <div className="truncate text-sm">
-                          <span className="font-mono text-xs text-muted-foreground">{c.api_name}</span>{" "}
+                          <span className="font-mono text-xs text-muted-foreground">
+                            {c.api_name}
+                          </span>{" "}
                           · {c.summary}
                         </div>
                         <div className="truncate font-mono text-[11px] text-muted-foreground">
                           {c.method ?? ""} {c.endpoint_path ?? c.target}
                         </div>
                       </div>
-                      <span className="font-mono text-[11px] text-muted-foreground">{timeAgo(c.created_at)}</span>
+                      <span className="font-mono text-[11px] text-muted-foreground">
+                        {timeAgo(c.created_at)}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -219,7 +258,10 @@ function Overview() {
             <Panel
               title="Open incidents"
               action={
-                <Link to="/incidents" className="font-mono text-[11px] text-muted-foreground hover:text-foreground">
+                <Link
+                  to="/incidents"
+                  className="font-mono text-[11px] text-muted-foreground hover:text-foreground"
+                >
                   All →
                 </Link>
               }
@@ -232,17 +274,26 @@ function Overview() {
                 </div>
               ) : (
                 <div className="divide-y divide-hairline">
-                  {openIncidents.map((i: any) => (
+                  {openIncidents.map((i) => (
                     <button
                       key={i.id}
-                      onClick={() => navigate({ to: "/incidents/$incidentId", params: { incidentId: i.id } })}
+                      onClick={() =>
+                        navigate({ to: "/incidents/$incidentId", params: { incidentId: i.id } })
+                      }
                       className="block w-full px-4 py-3 text-left transition-colors hover:bg-surface-raised"
                     >
                       <div className="flex items-center gap-2">
-                        <span className={cn("rounded border px-1.5 py-0.5 font-mono text-[10px] uppercase", sevChip[i.severity])}>
+                        <span
+                          className={cn(
+                            "rounded border px-1.5 py-0.5 font-mono text-[10px] uppercase",
+                            sevChip[i.severity],
+                          )}
+                        >
                           {i.severity}
                         </span>
-                        <span className="font-mono text-[11px] text-muted-foreground">{i.code}</span>
+                        <span className="font-mono text-[11px] text-muted-foreground">
+                          {i.code}
+                        </span>
                       </div>
                       <div className="mt-1.5 line-clamp-2 text-sm">{i.title}</div>
                       <div className="mt-1 font-mono text-[11px] text-muted-foreground">
@@ -257,9 +308,21 @@ function Overview() {
             <Panel title="Fleet status">
               <div className="grid grid-cols-2 gap-px bg-hairline">
                 <StatusTile label="stable" value={stats.statusCounts.stable} tone="text-stable" />
-                <StatusTile label="drifting" value={stats.statusCounts.drifting} tone="text-drift" />
-                <StatusTile label="breaking" value={stats.statusCounts.breaking} tone="text-breaking" />
-                <StatusTile label="analyzing" value={stats.statusCounts.analyzing} tone="text-analyzing" />
+                <StatusTile
+                  label="drifting"
+                  value={stats.statusCounts.drifting}
+                  tone="text-drift"
+                />
+                <StatusTile
+                  label="breaking"
+                  value={stats.statusCounts.breaking}
+                  tone="text-breaking"
+                />
+                <StatusTile
+                  label="analyzing"
+                  value={stats.statusCounts.analyzing}
+                  tone="text-analyzing"
+                />
               </div>
             </Panel>
 
@@ -282,11 +345,27 @@ function Overview() {
   );
 }
 
-function Kpi({ label, value, sub, tone }: { label: string; value: string; sub: string; tone?: "stable" | "drift" | "breaking" }) {
+function Kpi({
+  label,
+  value,
+  sub,
+  tone,
+}: {
+  label: string;
+  value: string;
+  sub: string;
+  tone?: "stable" | "drift" | "breaking";
+}) {
   return (
     <div className="bg-surface/60 px-4 py-3">
-      <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
-      <div className={cn("mt-1 font-mono text-xl font-semibold tabular-nums", tone && `text-${tone}`)}>{value}</div>
+      <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+        {label}
+      </div>
+      <div
+        className={cn("mt-1 font-mono text-xl font-semibold tabular-nums", tone && `text-${tone}`)}
+      >
+        {value}
+      </div>
       <div className="mt-0.5 font-mono text-[11px] text-muted-foreground/70">{sub}</div>
     </div>
   );
@@ -295,7 +374,9 @@ function Kpi({ label, value, sub, tone }: { label: string; value: string; sub: s
 function StatusTile({ label, value, tone }: { label: string; value: number; tone: string }) {
   return (
     <div className="bg-surface/60 p-3">
-      <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
+      <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+        {label}
+      </div>
       <div className={cn("mt-1 font-mono text-lg font-semibold tabular-nums", tone)}>{value}</div>
     </div>
   );

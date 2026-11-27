@@ -4,20 +4,20 @@ import { Eyebrow } from "./eyebrow";
 import { inViewProps, EASE } from "@/lib/motion";
 
 const yaml: { key: string; value: string }[] = [
-  { key: "ingestion", value: "collector → queue → analyzer" },
-  { key: "diff", value: "openapi + runtime unified graph" },
-  { key: "genome", value: "stability score per api" },
-  { key: "copilot", value: "claude-sonnet + rag" },
-  { key: "storage", value: "postgres · pgvector · redis" },
-  { key: "outputs", value: "github pr · slack · webhook" },
+  { key: "ingestion", value: "upload · url poll · runtime batches" },
+  { key: "diff", value: "semantic openapi comparison" },
+  { key: "genome", value: "contract stability score per api" },
+  { key: "copilot", value: "workspace context → ai gateway" },
+  { key: "storage", value: "supabase postgres · vault · pg_cron" },
+  { key: "outputs", value: "incident · migration markdown · github pr" },
 ];
 
 const points = [
-  "OpenAPI + runtime unified graph",
-  "Semantic diff, not string diff",
-  "Vector memory of past incidents",
-  "GitHub-native workflow",
-  "Self-hosted first, SSO ready",
+  "Semantic OpenAPI diff, not string diff",
+  "Atomic, idempotent version persistence",
+  "Endpoint-scoped consumer impact",
+  "Revocable runtime ingestion tokens",
+  "Reviewable migration evidence",
 ];
 
 export function ArchitectureSection() {
@@ -30,10 +30,9 @@ export function ArchitectureSection() {
             Built like production infra should be.
           </h2>
           <p className="mt-5 max-w-md text-sm leading-relaxed text-muted-foreground">
-            A high-throughput ingestion pipeline captures every API call, feeds
-            it through a contract &amp; behaviour analyzer, then hands the delta
-            to an LLM-powered incident copilot backed by a vector memory of your
-            history.
+            Upload or schedule OpenAPI checks, ingest bounded runtime batches, and trace each
+            contract change through affected consumers. Every snapshot commits atomically, with
+            evidence ready for an analyst or migration plan.
           </p>
           <ul className="mt-7 space-y-3">
             {points.map((p, i) => (
@@ -63,9 +62,7 @@ export function ArchitectureSection() {
             <span className="h-2.5 w-2.5 rounded-full bg-breaking/70" />
             <span className="h-2.5 w-2.5 rounded-full bg-drift/70" />
             <span className="h-2.5 w-2.5 rounded-full bg-stable/70" />
-            <span className="ml-2 font-mono text-xs text-muted-foreground">
-              architecture.yml
-            </span>
+            <span className="ml-2 font-mono text-xs text-muted-foreground">architecture.yml</span>
           </div>
           <div className="p-5 font-mono text-[13px] leading-7">
             <div className="text-muted-foreground/60"># invariant control plane</div>

@@ -1,12 +1,5 @@
 import { motion } from "motion/react";
-import {
-  GitCompareArrows,
-  Activity,
-  Dna,
-  Sparkles,
-  GitPullRequest,
-  Brain,
-} from "lucide-react";
+import { GitCompareArrows, Activity, Dna, Sparkles, GitPullRequest, FileText } from "lucide-react";
 import { Eyebrow } from "./eyebrow";
 import { EASE } from "@/lib/motion";
 import { SeverityPill } from "@/components/ui-kit/status-badge";
@@ -21,32 +14,32 @@ const features = [
   {
     icon: Activity,
     title: "Runtime Drift Detection",
-    body: "Latency, error and behaviour drift caught the moment production diverges from a 7-day rolling baseline.",
+    body: "Compare the last hour of latency and 5xx traffic with a 24-hour baseline to surface runtime drift.",
     visual: "wave",
   },
   {
     icon: Dna,
     title: "API Genome",
-    body: "A living stability profile per API — schema, latency and error resilience distilled into one score.",
+    body: "A contract stability score per API, recalculated from the latest version's breaking and risky changes.",
     visual: "genome",
   },
   {
     icon: Sparkles,
     title: "AI Incident Copilot",
-    body: "Ask in plain English. Get root cause, blast radius and a proposed fix in seconds — every answer cited.",
+    body: "Ask in plain language about your APIs, contract changes, and open incidents, grounded in workspace data.",
     visual: "chat",
   },
   {
     icon: GitPullRequest,
     title: "GitHub PR Bot",
-    body: "Every pull request gets an automatic contract review. Ship without fear of breaking downstream.",
+    body: "Turn breaking contract changes into a documentation PR with evidence linked back to the incident.",
     visual: "pr",
   },
   {
-    icon: Brain,
-    title: "Knowledge Memory",
-    body: "Every incident, every fix, every regression — remembered as vectors, ready to prevent the next one.",
-    visual: "memory",
+    icon: FileText,
+    title: "Migration Plans",
+    body: "Export a reviewable Markdown plan with affected consumers, change evidence, rollout steps, and rollback guidance.",
+    visual: "plan",
   },
 ];
 
@@ -61,7 +54,7 @@ function MiniVisual({ kind }: { kind: string }) {
         </div>
         <div className="flex items-center gap-2 text-stable">
           <span>+</span>
-          <span className="truncate">risk_score: number</span>
+          <span className="truncate">trace_id: string</span>
           <SeverityPill severity="safe" className="ml-auto scale-90" />
         </div>
       </div>
@@ -75,14 +68,7 @@ function MiniVisual({ kind }: { kind: string }) {
           stroke="var(--drift)"
           strokeWidth="1.5"
         />
-        <line
-          x1="0"
-          y1="14"
-          x2="120"
-          y2="14"
-          stroke="var(--hairline)"
-          strokeDasharray="2 3"
-        />
+        <line x1="0" y1="14" x2="120" y2="14" stroke="var(--hairline)" strokeDasharray="2 3" />
       </svg>
     );
   if (kind === "genome")
@@ -109,10 +95,8 @@ function MiniVisual({ kind }: { kind: string }) {
     return (
       <div className="flex items-center gap-2 font-mono text-[10px]">
         <GitPullRequest className="h-3.5 w-3.5 text-analyzing" />
-        <span className="text-muted-foreground">#482 contract review</span>
-        <span className="ml-auto rounded bg-breaking/15 px-1.5 py-0.5 text-breaking">
-          risk 8.4
-        </span>
+        <span className="text-muted-foreground">#482 migration evidence</span>
+        <span className="ml-auto rounded bg-breaking/15 px-1.5 py-0.5 text-breaking">breaking</span>
       </div>
     );
   return (
@@ -140,7 +124,7 @@ export function FeatureGrid() {
           <h2 className="mt-5 text-balance text-4xl font-bold tracking-[-0.02em] sm:text-5xl">
             Every layer of your API surface.
             <br />
-            <span className="text-muted-foreground">Continuously watched.</span>
+            <span className="text-muted-foreground">One workspace for the evidence.</span>
           </h2>
         </div>
 
@@ -158,9 +142,7 @@ export function FeatureGrid() {
                 <f.icon className="h-4.5 w-4.5 text-foreground transition-colors group-hover:text-signal" />
               </div>
               <h3 className="mt-4 text-base font-semibold">{f.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                {f.body}
-              </p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.body}</p>
               <div className="mt-5 rounded-lg border border-hairline bg-background/40 p-3">
                 <MiniVisual kind={f.visual} />
               </div>

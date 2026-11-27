@@ -1,12 +1,5 @@
 import { useMemo, useState, useRef, useCallback } from "react";
-import {
-  ArrowDown,
-  ArrowUp,
-  ChevronsUpDown,
-  Search,
-  SlidersHorizontal,
-  Check,
-} from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronsUpDown, Search, SlidersHorizontal, Check } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -28,11 +21,11 @@ export interface Column<T> {
   defaultHidden?: boolean;
 }
 
-interface Filter {
+interface Filter<T> {
   key: string;
   label: string;
   options: string[];
-  match: (row: any, value: string) => boolean;
+  match: (row: T, value: string) => boolean;
 }
 
 export function DataTable<T extends { id: string }>({
@@ -47,15 +40,13 @@ export function DataTable<T extends { id: string }>({
   data: T[];
   columns: Column<T>[];
   searchKeys?: (row: T) => string;
-  filters?: Filter[];
+  filters?: Filter<T>[];
   onRowClick?: (row: T) => void;
   searchPlaceholder?: string;
   right?: React.ReactNode;
 }) {
   const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<{ key: string; dir: "asc" | "desc" } | null>(
-    null,
-  );
+  const [sort, setSort] = useState<{ key: string; dir: "asc" | "desc" } | null>(null);
   const [hidden, setHidden] = useState<Set<string>>(
     new Set(columns.filter((c) => c.defaultHidden).map((c) => c.key)),
   );
@@ -95,11 +86,7 @@ export function DataTable<T extends { id: string }>({
     const col = columns.find((c) => c.key === key);
     if (!col?.sortValue) return;
     setSort((s) =>
-      s?.key === key
-        ? s.dir === "asc"
-          ? { key, dir: "desc" }
-          : null
-        : { key, dir: "asc" },
+      s?.key === key ? (s.dir === "asc" ? { key, dir: "desc" } : null) : { key, dir: "asc" },
     );
   };
 
@@ -136,9 +123,7 @@ export function DataTable<T extends { id: string }>({
           <select
             key={f.key}
             value={filterVals[f.key] ?? "all"}
-            onChange={(e) =>
-              setFilterVals((v) => ({ ...v, [f.key]: e.target.value }))
-            }
+            onChange={(e) => setFilterVals((v) => ({ ...v, [f.key]: e.target.value }))}
             className="rounded-lg border border-hairline bg-background px-2.5 py-2 text-sm text-muted-foreground outline-none focus:border-signal/40"
           >
             <option value="all">{f.label}: All</option>

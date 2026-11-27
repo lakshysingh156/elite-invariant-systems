@@ -3,9 +3,11 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-async function currentOrgId(supabase: any, userId: string): Promise<string> {
+async function currentOrgId(supabase: SupabaseClient<Database>, userId: string): Promise<string> {
   const { data, error } = await supabase
     .from("organization_members")
     .select("org_id, created_at")
@@ -14,7 +16,8 @@ async function currentOrgId(supabase: any, userId: string): Promise<string> {
     .limit(1)
     .maybeSingle();
   if (error) throw new Error(error.message);
-  if (!data) throw new Error("No workspace found for user. Sign out and sign back in to bootstrap one.");
+  if (!data)
+    throw new Error("No workspace found for user. Sign out and sign back in to bootstrap one.");
   return data.org_id as string;
 }
 
@@ -37,7 +40,9 @@ export const listApis = createServerFn({ method: "GET" })
     const orgId = await currentOrgId(context.supabase, context.userId);
     const { data, error } = await context.supabase
       .from("apis")
-      .select("id, name, base_url, spec_url, github_repo, kind, tags, owning_team, monitor_interval, status, genome, current_version_id, last_checked, updated_at")
+      .select(
+        "id, name, base_url, spec_url, github_repo, kind, tags, owning_team, monitor_interval, status, genome, current_version_id, last_checked, updated_at",
+      )
       .eq("org_id", orgId)
       .order("updated_at", { ascending: false });
     if (error) throw new Error(error.message);
@@ -46,7 +51,7 @@ export const listApis = createServerFn({ method: "GET" })
 
 export const createApi = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((raw: unknown) =>
+  .validator((raw: unknown) =>
     z
       .object({
         name: z.string().min(1).max(120),
@@ -77,7 +82,8 @@ export const createApi = createServerFn({ method: "POST" })
       await assertRepoClaimable(githubRepo, orgId);
     }
 
-    const { data: row, error } = await context.supabase
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row, error } = await supabaseAdmin
       .from("apis")
       .insert({
         org_id: orgId,
@@ -96,14 +102,15 @@ export const createApi = createServerFn({ method: "POST" })
     return { id: row.id as string };
   });
 
-
 export const getApiDetail = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((raw: unknown) => z.object({ apiId: z.string().uuid() }).parse(raw))
+  .validator((raw: unknown) => z.object({ apiId: z.string().uuid() }).parse(raw))
   .handler(async ({ context, data }) => {
     const { data: api, error } = await context.supabase
       .from("apis")
-      .select("*")
+      .select(
+        "id, org_id, name, base_url, spec_url, github_repo, kind, tags, owning_team, monitor_interval, status, genome, current_version_id, last_checked, last_check_error, created_at, updated_at, runtime_token_last4, runtime_token_created_at, runtime_ingest_enabled",
+      )
       .eq("id", data.apiId)
       .maybeSingle();
     if (error) throw new Error(error.message);
@@ -112,12 +119,16 @@ export const getApiDetail = createServerFn({ method: "GET" })
     const [versionsRes, changesRes, endpointsRes] = await Promise.all([
       context.supabase
         .from("api_versions")
-        .select("id, version, source, endpoint_count, change_count, breaking_count, is_current, created_at")
+        .select(
+          "id, version, source, endpoint_count, change_count, breaking_count, is_current, created_at",
+        )
         .eq("api_id", data.apiId)
         .order("created_at", { ascending: false }),
       context.supabase
         .from("contract_changes")
-        .select("id, severity, kind, endpoint_path, method, target, summary, before_snippet, after_snippet, created_at")
+        .select(
+          "id, severity, kind, endpoint_path, method, target, summary, before_snippet, after_snippet, created_at",
+        )
         .eq("api_id", data.apiId)
         .order("created_at", { ascending: false })
         .limit(50),
@@ -144,7 +155,7 @@ export const getApiDetail = createServerFn({ method: "GET" })
  */
 export const submitSpecVersion = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((raw: unknown) =>
+  .validator((raw: unknown) =>
     z
       .object({
         apiId: z.string().uuid(),
@@ -161,7 +172,7 @@ export const submitSpecVersion = createServerFn({ method: "POST" })
 /** Update the mutable settings of an API (currently the live spec URL). */
 export const updateApiSettings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((raw: unknown) =>
+  .validator((raw: unknown) =>
     z
       .object({
         apiId: z.string().uuid(),
@@ -185,15 +196,24 @@ export const updateApiSettings = createServerFn({ method: "POST" })
       await assertRepoClaimable(githubRepo, orgId, data.apiId);
     }
 
-    const { error } = await context.supabase
+    const { data: api, error: apiErr } = await context.supabase
+      .from("apis")
+      .select("id")
+      .eq("id", data.apiId)
+      .eq("org_id", orgId)
+      .maybeSingle();
+    if (apiErr) throw new Error(apiErr.message);
+    if (!api) throw new Error("API not found in this workspace.");
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
       .from("apis")
       .update({ spec_url: data.specUrl, github_repo: githubRepo })
-      .eq("id", data.apiId);
+      .eq("id", data.apiId)
+      .eq("org_id", orgId);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
-
-
 
 /** Real data behind the GitHub Integration page. */
 export const getGithubOverview = createServerFn({ method: "GET" })
@@ -209,7 +229,9 @@ export const getGithubOverview = createServerFn({ method: "GET" })
         .order("name"),
       context.supabase
         .from("incidents")
-        .select("id, code, title, severity, status, opened_at, github_pr_url, github_pr_number, api_id")
+        .select(
+          "id, code, title, severity, status, opened_at, github_pr_url, github_pr_number, api_id",
+        )
         .eq("org_id", orgId)
         .order("opened_at", { ascending: false })
         .limit(100),
@@ -217,16 +239,22 @@ export const getGithubOverview = createServerFn({ method: "GET" })
 
     const apis = apisRes.data ?? [];
     const incidents = incidentsRes.data ?? [];
-    const nameById = new Map(apis.map((a: any) => [a.id, a.name]));
+    const nameById = new Map(apis.map((api) => [api.id, api.name]));
     const prs = incidents
-      .filter((i: any) => i.github_pr_url)
-      .map((i: any) => ({ ...i, api_name: nameById.get(i.api_id) ?? "—" }));
+      .filter((incident): incident is typeof incident & { github_pr_url: string } =>
+        Boolean(incident.github_pr_url),
+      )
+      .map((incident) => ({
+        ...incident,
+        api_name: nameById.get(incident.api_id ?? "") ?? "—",
+      }));
 
     return {
       apis,
-      connectedRepos: apis.filter((a: any) => a.github_repo).length,
+      connectedRepos: apis.filter((api) => api.github_repo).length,
       prCount: prs.length,
-      criticalCount: incidents.filter((i: any) => i.severity === "critical").length,
+      criticalCount: incidents.filter((incident) => incident.severity === "critical").length,
       prs: prs.slice(0, 20),
+      tokenConfigured: Boolean(process.env.GITHUB_TOKEN),
     };
   });

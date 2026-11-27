@@ -24,7 +24,8 @@ export const seedDemoWorkspace = createServerFn({ method: "POST" })
       .select("id")
       .eq("org_id", org)
       .limit(1);
-    if (existing && existing.length) return { skipped: true, message: "Workspace already has APIs." };
+    if (existing && existing.length)
+      return { skipped: true, message: "Workspace already has APIs." };
 
     const rows = [
       {
@@ -53,12 +54,17 @@ export const seedDemoWorkspace = createServerFn({ method: "POST" })
       },
     ];
 
-    const { data: created, error } = await context.supabase.from("apis").insert(rows).select("id, name");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: created, error } = await supabaseAdmin
+      .from("apis")
+      .insert(rows)
+      .select("id, name");
     if (error) throw new Error(error.message);
 
     return {
       skipped: false,
       apis: created ?? [],
-      message: "Created starter APIs — upload an OpenAPI spec version to generate real contract diffs.",
+      message:
+        "Created starter APIs — upload an OpenAPI spec version to generate real contract diffs.",
     };
   });

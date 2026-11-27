@@ -19,9 +19,8 @@ export function CtaSection() {
               Stop finding out from production.
             </h2>
             <p className="mx-auto mt-4 max-w-md text-sm text-muted-foreground">
-              Register your first API in under two minutes. Watch Invariant map
-              your reliability surface and catch the next breaking change before
-              your users do.
+              Register an API, upload its OpenAPI contract, and map its consumers. Turn the next
+              breaking change into evidence your team can act on.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link
@@ -35,7 +34,7 @@ export function CtaSection() {
                 to="/dashboard"
                 className="inline-flex items-center rounded-full border border-hairline bg-background/40 px-5 py-2.5 text-sm font-medium text-foreground backdrop-blur transition-colors hover:bg-secondary"
               >
-                Explore the demo
+                Open dashboard
               </Link>
             </div>
           </div>

@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { BrandMark } from "@/components/brand/wordmark";
 
-
 const SESSION_KEY = "invariant.intro.seen";
 
 /**
@@ -14,9 +13,7 @@ export function IntroReveal() {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    const reduce = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let seen = false;
     try {
       seen = sessionStorage.getItem(SESSION_KEY) === "1";
@@ -52,19 +49,12 @@ export function IntroReveal() {
 
           <div className="relative grid place-items-center">
             {/* eclipse ring */}
-            <svg
-              width="360"
-              height="360"
-              viewBox="0 0 360 360"
-              className="absolute"
-              aria-hidden
-            >
+            <svg width="360" height="360" viewBox="0 0 360 360" className="absolute" aria-hidden>
               <defs>
                 <linearGradient id="introRing" x1="0" y1="0" x2="1" y2="1">
                   <stop offset="0%" stopColor="var(--brand)" stopOpacity="0.1" />
                   <stop offset="55%" stopColor="var(--brand)" stopOpacity="1" />
                   <stop offset="100%" stopColor="var(--brand)" stopOpacity="0.2" />
-
                 </linearGradient>
                 <filter id="introGlow">
                   <feGaussianBlur stdDeviation="6" result="b" />
@@ -125,7 +115,6 @@ export function IntroReveal() {
               >
                 <BrandMark size={28} className="text-brand" strokeWidth={2.4} />
               </motion.span>
-
 
               <motion.span
                 initial={{ opacity: 0, y: 8 }}

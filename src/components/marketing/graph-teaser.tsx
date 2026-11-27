@@ -14,15 +14,14 @@ export function GraphTeaser() {
           <motion.div {...inViewProps} transition={{ duration: 0.6, ease: EASE }}>
             <Eyebrow>Reliability Graph</Eyebrow>
             <h2 className="mt-5 text-balance text-4xl font-bold tracking-[-0.02em] sm:text-5xl">
-              See exactly what breaks
+              See what a breaking change
               <br />
-              <span className="text-muted-foreground">before it does.</span>
+              <span className="text-muted-foreground">could affect.</span>
             </h2>
             <p className="mt-5 max-w-md text-sm leading-relaxed text-muted-foreground">
-              Invariant models the dependency graph between every API, endpoint
-              and the code that consumes it. When a contract changes, the blast
-              radius lights up instantly — no more guessing which service
-              breaks.
+              Map the services and repositories that consume each API. When a contract changes,
+              endpoint-scoped dependencies show the potential blast radius — no more guessing which
+              integration needs review.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-4 font-mono text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
@@ -51,7 +50,7 @@ export function GraphTeaser() {
           >
             <div className="absolute inset-0 grid-backdrop opacity-30" />
             <div className="absolute left-4 top-4 z-10 rounded-lg border border-hairline bg-background/70 px-3 py-1.5 font-mono text-[11px] text-signal backdrop-blur">
-              blast radius · Stripe /charges
+              example blast radius · Stripe /charges
             </div>
             <ForceGraph
               nodes={graphNodes}

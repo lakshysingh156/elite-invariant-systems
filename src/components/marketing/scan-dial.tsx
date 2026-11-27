@@ -27,10 +27,7 @@ function Dial() {
         "left-0 bottom-0 border-l border-b",
         "right-0 bottom-0 border-r border-b",
       ].map((c) => (
-        <span
-          key={c}
-          className={`pointer-events-none absolute h-6 w-6 border-hairline ${c}`}
-        />
+        <span key={c} className={`pointer-events-none absolute h-6 w-6 border-hairline ${c}`} />
       ))}
 
       {/* rotating segmented ring */}
@@ -97,8 +94,6 @@ function Dial() {
         }}
       />
 
-
-
       {/* live core */}
       <div className="absolute inset-0 grid place-items-center">
         <div className="relative grid h-28 w-28 place-items-center rounded-full border border-hairline bg-background/70 backdrop-blur">
@@ -127,25 +122,20 @@ export function ScanDial() {
       <div className="mx-auto max-w-6xl px-6">
         <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
           <motion.div {...inViewProps} transition={{ duration: 0.6, ease: EASE }}>
-            <Eyebrow>Always watching</Eyebrow>
+            <Eyebrow>Scheduled and event-driven</Eyebrow>
             <h2 className="mt-5 text-balance text-5xl font-bold leading-[0.95] tracking-[-0.03em] sm:text-6xl">
               Continuous by
               <br />
               <span className="text-foreground-dim">design.</span>
             </h2>
             <p className="mt-6 max-w-md text-sm leading-relaxed text-muted-foreground">
-              Invariant never stops scanning. Every request, every spec, every
-              deploy is swept against the last known-good baseline — so drift is
-              caught the moment it appears, not the moment it pages you.
+              Scheduled spec checks and incoming runtime batches keep contract and traffic health
+              visible. Compare new OpenAPI versions and recent latency/error signals without
+              stitching together separate tools.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-2.5 font-mono text-[11px] uppercase tracking-[0.14em]">
-              {[
-                "continuous diff",
-                "runtime drift",
-                "blast radius",
-                "24/7 baseline",
-              ].map((t) => (
+              {["semantic diff", "runtime drift", "blast radius", "5-min spec checks"].map((t) => (
                 <span
                   key={t}
                   className="rounded-full border border-hairline bg-surface/60 px-3 py-1.5 text-muted-foreground"
@@ -157,17 +147,13 @@ export function ScanDial() {
 
             <div className="mt-8 flex items-center gap-6 font-mono text-xs text-muted-foreground">
               <div>
-                <div className="text-2xl font-semibold text-foreground">
-                  1.2M
-                </div>
-                <div className="mt-0.5">calls / day swept</div>
+                <div className="text-2xl font-semibold text-foreground">24h</div>
+                <div className="mt-0.5">runtime analysis window</div>
               </div>
               <span className="h-8 w-px bg-hairline" />
               <div>
-                <div className="text-2xl font-semibold text-foreground">
-                  &lt;30s
-                </div>
-                <div className="mt-0.5">drift → alert</div>
+                <div className="text-2xl font-semibold text-foreground">100</div>
+                <div className="mt-0.5">samples per ingest batch</div>
               </div>
             </div>
           </motion.div>

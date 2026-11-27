@@ -1,15 +1,9 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { useRouterState } from "@tanstack/react-router";
-import {
-  SidebarInset,
-  SidebarProvider,
-} from "@/components/ui/sidebar";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/dashboard/app-sidebar";
-import {
-  CommandPalette,
-  useCommandPalette,
-} from "@/components/dashboard/command-palette";
+import { CommandPalette, useCommandPalette } from "@/components/dashboard/command-palette";
 import { TopBar } from "@/components/dashboard/top-bar";
 
 import { redirect } from "@tanstack/react-router";

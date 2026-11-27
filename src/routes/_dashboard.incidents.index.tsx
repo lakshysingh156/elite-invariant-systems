@@ -32,15 +32,19 @@ function IncidentCenter() {
     queryFn: () => listFn(),
   });
 
-  const list = incidents.filter((i: any) =>
-    filter === "all" ? true : filter === "open" ? i.status !== "resolved" : i.status === "resolved",
+  const list = incidents.filter((incident) =>
+    filter === "all"
+      ? true
+      : filter === "open"
+        ? incident.status !== "resolved"
+        : incident.status === "resolved",
   );
 
   return (
     <>
       <PageHeader
         title="Incident Center"
-        description="Triage and investigate contract & runtime incidents."
+        description="Triage and investigate contract incidents."
         actions={
           <div className="flex rounded-lg border border-hairline bg-surface p-0.5">
             {filters.map((f) => (
@@ -49,7 +53,9 @@ function IncidentCenter() {
                 onClick={() => setFilter(f)}
                 className={cn(
                   "rounded-md px-3 py-1.5 text-sm capitalize transition-colors",
-                  filter === f ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground",
+                  filter === f
+                    ? "bg-secondary text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {f}
@@ -71,13 +77,20 @@ function IncidentCenter() {
           />
         ) : (
           <div className="space-y-3">
-            {list.map((inc: any) => (
+            {list.map((inc) => (
               <button
                 key={inc.id}
-                onClick={() => navigate({ to: "/incidents/$incidentId", params: { incidentId: inc.id } })}
+                onClick={() =>
+                  navigate({ to: "/incidents/$incidentId", params: { incidentId: inc.id } })
+                }
                 className="group grid w-full grid-cols-[auto_1fr_auto] items-center gap-4 rounded-xl border border-hairline bg-surface/60 p-4 text-left transition-colors hover:border-brand/30 hover:bg-surface-raised"
               >
-                <span className={cn("rounded-md border px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wide", sevTone[inc.severity])}>
+                <span
+                  className={cn(
+                    "rounded-md border px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-wide",
+                    sevTone[inc.severity],
+                  )}
+                >
                   {inc.severity}
                 </span>
                 <div className="min-w-0">
@@ -87,7 +100,8 @@ function IncidentCenter() {
                   </div>
                   <div className="mt-1 truncate font-medium">{inc.title}</div>
                   <div className="mt-0.5 truncate text-xs text-muted-foreground">
-                    {inc.api_name} · {inc.affected_services} services · {inc.affected_endpoints} endpoints
+                    {inc.api_name} · {inc.affected_services} services · {inc.affected_endpoints}{" "}
+                    endpoints
                     {inc.assignee ? ` · ${inc.assignee}` : ""}
                   </div>
                 </div>

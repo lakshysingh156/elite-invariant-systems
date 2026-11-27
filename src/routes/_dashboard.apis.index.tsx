@@ -77,7 +77,10 @@ function ApiInventory() {
           kind: form.kind,
           owningTeam: form.owningTeam || undefined,
           monitorInterval: form.monitorInterval as "5m" | "15m" | "1h" | "6h" | "24h",
-          tags: form.tags.split(",").map((t) => t.trim()).filter(Boolean),
+          tags: form.tags
+            .split(",")
+            .map((t) => t.trim())
+            .filter(Boolean),
         },
       });
     },
@@ -85,7 +88,16 @@ function ApiInventory() {
       toast.success("API registered");
       qc.invalidateQueries({ queryKey: ["apis"] });
       setRegisterOpen(false);
-      setForm({ name: "", baseUrl: "", specUrl: "", githubRepo: "", kind: "internal", owningTeam: "", monitorInterval: "15m", tags: "" });
+      setForm({
+        name: "",
+        baseUrl: "",
+        specUrl: "",
+        githubRepo: "",
+        kind: "internal",
+        owningTeam: "",
+        monitorInterval: "15m",
+        tags: "",
+      });
       setUploadOpen(res.id);
     },
     onError: (err) => toast.error(err instanceof Error ? err.message : "Failed"),
@@ -108,7 +120,9 @@ function ApiInventory() {
     },
     onSuccess: (res) => {
       toast.success(
-        `Version ${res.versionLabel} analysed — ${res.summary.breaking} breaking, ${res.summary.risky} risky, ${res.summary.safe} safe`,
+        res.unchanged
+          ? `Version ${res.versionLabel} is unchanged — no duplicate history was created.`
+          : `Version ${res.versionLabel} analysed — ${res.summary.breaking} breaking, ${res.summary.risky} risky, ${res.summary.safe} safe`,
       );
       qc.invalidateQueries({ queryKey: ["apis"] });
       qc.invalidateQueries({ queryKey: ["api-detail"] });
@@ -148,7 +162,13 @@ function ApiInventory() {
       header: "Type",
       sortValue: (r) => r.kind,
       render: (r) => (
-        <span className={r.kind === "internal" ? "text-analyzing font-mono text-xs" : "text-drift font-mono text-xs"}>
+        <span
+          className={
+            r.kind === "internal"
+              ? "text-analyzing font-mono text-xs"
+              : "text-drift font-mono text-xs"
+          }
+        >
           {r.kind}
         </span>
       ),
@@ -279,11 +299,19 @@ function ApiInventory() {
           <div className="space-y-3">
             <div>
               <Label>Name</Label>
-              <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Payments Gateway" />
+              <Input
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                placeholder="Payments Gateway"
+              />
             </div>
             <div>
               <Label>Base URL</Label>
-              <Input value={form.baseUrl} onChange={(e) => setForm({ ...form, baseUrl: e.target.value })} placeholder="https://api.stripe.com/v1" />
+              <Input
+                value={form.baseUrl}
+                onChange={(e) => setForm({ ...form, baseUrl: e.target.value })}
+                placeholder="https://api.stripe.com/v1"
+              />
             </div>
             <div>
               <Label>Spec URL (optional)</Label>
@@ -293,7 +321,8 @@ function ApiInventory() {
                 placeholder="https://api.stripe.com/openapi.json"
               />
               <p className="mt-1 text-xs text-muted-foreground">
-                Where the live OpenAPI JSON is served. Set this and we'll re-check it automatically.
+                Where the live OpenAPI JSON is served. Scheduled checks use this URL when monitoring
+                is configured.
               </p>
             </div>
             <div>
@@ -304,7 +333,8 @@ function ApiInventory() {
                 placeholder="owner/repo"
               />
               <p className="mt-1 text-xs text-muted-foreground">
-                Breaking changes open a pull request on this repo automatically.
+                With a configured GitHub token, breaking changes can open a documentation pull
+                request.
               </p>
             </div>
 
@@ -313,7 +343,9 @@ function ApiInventory() {
                 <Label>Type</Label>
                 <select
                   value={form.kind}
-                  onChange={(e) => setForm({ ...form, kind: e.target.value as "internal" | "third-party" })}
+                  onChange={(e) =>
+                    setForm({ ...form, kind: e.target.value as "internal" | "third-party" })
+                  }
                   className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 >
                   <option value="internal">internal</option>
@@ -322,7 +354,11 @@ function ApiInventory() {
               </div>
               <div>
                 <Label>Owning team</Label>
-                <Input value={form.owningTeam} onChange={(e) => setForm({ ...form, owningTeam: e.target.value })} placeholder="Payments" />
+                <Input
+                  value={form.owningTeam}
+                  onChange={(e) => setForm({ ...form, owningTeam: e.target.value })}
+                  placeholder="Payments"
+                />
               </div>
             </div>
             <div>
@@ -341,7 +377,11 @@ function ApiInventory() {
             </div>
             <div>
               <Label>Tags (comma-separated)</Label>
-              <Input value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="payments, vendor, critical" />
+              <Input
+                value={form.tags}
+                onChange={(e) => setForm({ ...form, tags: e.target.value })}
+                placeholder="payments, vendor, critical"
+              />
             </div>
           </div>
           <DialogFooter>
@@ -366,7 +406,11 @@ function ApiInventory() {
           <div className="space-y-3">
             <div>
               <Label>Version label</Label>
-              <Input value={versionLabel} onChange={(e) => setVersionLabel(e.target.value)} placeholder="2026-07-16 or v1.4.0" />
+              <Input
+                value={versionLabel}
+                onChange={(e) => setVersionLabel(e.target.value)}
+                placeholder="2026-07-16 or v1.4.0"
+              />
             </div>
             <div>
               <Label>Spec file (JSON)</Label>
@@ -392,7 +436,8 @@ function ApiInventory() {
               We'll parse the spec, diff it against the current version, classify every change as
               <span className="text-breaking"> breaking</span>,
               <span className="text-drift"> risky</span>, or
-              <span className="text-stable"> safe</span>, and auto-open incidents for anything breaking.
+              <span className="text-stable"> safe</span>, and auto-open incidents for anything
+              breaking.
             </p>
           </div>
           <DialogFooter>

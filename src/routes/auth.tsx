@@ -49,7 +49,7 @@ function AuthPage() {
           },
         });
         if (error) throw error;
-        toast.success("Workspace created. Signing you in…");
+        toast.success("Account created. Check your email to confirm your workspace.");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
@@ -67,7 +67,13 @@ function AuthPage() {
       const result = await lovable.auth.signInWithOAuth("google", {
         redirect_uri: window.location.origin + "/auth",
       });
-      if (result.error) throw new Error(String((result.error as any).message ?? result.error));
+      if (result.error) {
+        const message =
+          typeof result.error === "object" && result.error !== null && "message" in result.error
+            ? String(result.error.message)
+            : String(result.error);
+        throw new Error(message);
+      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Google sign-in failed");
       setGoogleLoading(false);
@@ -89,7 +95,7 @@ function AuthPage() {
             </h1>
             <p className="mt-1.5 text-sm text-muted-foreground">
               {isSignup
-                ? "Start watching your API surface in under two minutes."
+                ? "Create a workspace for contract and runtime reliability."
                 : "Sign in to your Invariant. dashboard."}
             </p>
 
@@ -114,10 +120,31 @@ function AuthPage() {
             </div>
 
             <form onSubmit={submit} className="space-y-4">
-              <Field label="Email" type="email" value={email} onChange={setEmail} placeholder="you@company.com" required />
-              <Field label="Password" type="password" value={password} onChange={setPassword} placeholder="••••••••••" required minLength={8} />
+              <Field
+                label="Email"
+                type="email"
+                value={email}
+                onChange={setEmail}
+                placeholder="you@company.com"
+                required
+              />
+              <Field
+                label="Password"
+                type="password"
+                value={password}
+                onChange={setPassword}
+                placeholder="••••••••••"
+                required
+                minLength={8}
+              />
               {isSignup && (
-                <Field label="Workspace name" type="text" value={orgName} onChange={setOrgName} placeholder="Acme Inc." />
+                <Field
+                  label="Workspace name"
+                  type="text"
+                  value={orgName}
+                  onChange={setOrgName}
+                  placeholder="Acme Inc."
+                />
               )}
               <button
                 type="submit"
@@ -152,12 +179,17 @@ function AuthPage() {
         <div className="absolute -right-24 top-1/3 h-96 w-96 rounded-full bg-[radial-gradient(circle,var(--brand),transparent_65%)] opacity-[0.1]" />
         <div className="relative flex h-full flex-col justify-between p-12">
           <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-            control plane · online
+            contract &amp; runtime reliability
           </div>
-          <blockquote className="max-w-md text-2xl font-semibold leading-snug tracking-tight">
-            "It watches every API we depend on and tells us the instant a
-            contract changes — before production ever notices."
-          </blockquote>
+          <div className="max-w-md">
+            <p className="text-2xl font-semibold leading-snug tracking-tight">
+              Know what changed, which consumers are exposed, and what to review next.
+            </p>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+              Contract history, runtime signals, dependency impact, and migration evidence in one
+              workspace.
+            </p>
+          </div>
         </div>
       </div>
     </div>
@@ -200,10 +232,22 @@ function Field({
 function GoogleIcon() {
   return (
     <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden>
-      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.99.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-      <path fill="#FBBC05" d="M5.84 14.1c-.22-.66-.35-1.36-.35-2.1s.13-1.44.35-2.1V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l3.66-2.84z"/>
-      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/>
+      <path
+        fill="#4285F4"
+        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.99.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.84 14.1c-.22-.66-.35-1.36-.35-2.1s.13-1.44.35-2.1V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l3.66-2.84z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"
+      />
     </svg>
   );
 }

@@ -11,22 +11,22 @@ const steps = [
   {
     tag: "02 · Analyze",
     title: "Invariant reads the diff semantically",
-    body: "Not string comparison — schema, types, cardinality, required-ness. In 40ms.",
+    body: "Not string comparison — schema, types, cardinality, required-ness, and direction-aware severity.",
   },
   {
     tag: "03 · Blast radius",
     title: "The dependency graph lights up",
-    body: "3 services, 12 endpoints, 4 background jobs downstream of one field.",
+    body: "Mapped consumers show which services and repositories depend on the changed operation.",
   },
   {
     tag: "04 · Investigate",
-    title: "Copilot pairs with the on-call",
-    body: "Root cause, confidence score, previous incidents, recommended patch — cited.",
+    title: "Evidence meets the on-call",
+    body: "Review the exact contract version, affected consumers, and a generated migration checklist.",
   },
   {
     tag: "05 · Confidence",
     title: "The graph goes green",
-    body: "Fix merged. Baselines updated. Postmortem drafted. Zero pages.",
+    body: "Fix reviewed. Contract health rescored. Migration evidence ready to share.",
   },
 ];
 
@@ -47,19 +47,16 @@ export function ChangeToConfidence() {
   const activeRaw = useTransform(scrollYProgress, [0.15, 0.85], [0, 4]);
 
   return (
-    <section
-      ref={ref}
-      className="relative border-y border-hairline py-24 sm:py-32"
-    >
+    <section ref={ref} className="relative border-y border-hairline py-24 sm:py-32">
       <div className="pointer-events-none absolute inset-0 grid-backdrop opacity-20" />
 
       <div className="mx-auto max-w-6xl px-6">
         <div className="text-center">
           <Eyebrow>From change to confidence</Eyebrow>
           <h2 className="mx-auto mt-5 max-w-3xl text-balance text-4xl font-bold tracking-[-0.02em] sm:text-5xl">
-            The five seconds that used to be
+            From contract change to
             <br />
-            <span className="text-muted-foreground">a five-hour incident.</span>
+            <span className="text-muted-foreground">a reviewable migration plan.</span>
           </h2>
         </div>
 
@@ -88,38 +85,25 @@ export function ChangeToConfidence() {
                   <span>POST /v1/charges</span>
                   <span className="ml-auto">stripe.com</span>
                 </div>
-                <div className="text-breaking/90">
-                  - amount: integer
-                </div>
-                <div className="text-signal/90">
-                  + amount: string
-                </div>
-                <div className="mt-1 text-muted-foreground/70">
-                  - outcome.seller_message
-                </div>
+                <div className="text-breaking/90">- amount: integer</div>
+                <div className="text-signal/90">+ amount: string</div>
+                <div className="mt-1 text-muted-foreground/70">- outcome.seller_message</div>
               </div>
 
               {/* graph grid — dots colored by step */}
               <div className="mt-6 grid grid-cols-5 gap-3">
                 {Array.from({ length: 25 }).map((_, i) => (
-                  <StepDot
-                    key={i}
-                    row={Math.floor(i / 5)}
-                    col={i % 5}
-                    progress={activeRaw}
-                  />
+                  <StepDot key={i} row={Math.floor(i / 5)} col={i % 5} progress={activeRaw} />
                 ))}
               </div>
 
               {/* copilot line */}
               <div className="mt-6 rounded-lg border border-hairline bg-background/40 p-3">
                 <div className="mb-1 font-mono text-[10px] uppercase tracking-wider text-analyzing">
-                  copilot · 94% confidence
+                  migration plan · human review required
                 </div>
                 <div className="text-sm text-foreground/85">
-                  Root cause: `amount` type mismatch in{" "}
-                  <span className="font-mono">payments-service:parseCharge()</span>.
-                  Patch drafted.
+                  Review the `amount` type change in affected consumers before deploying a fix.
                 </div>
               </div>
             </div>
@@ -139,12 +123,8 @@ function StepCard({
   index: number;
   progress: ReturnType<typeof useTransform<number, number>>;
 }) {
-  const opacity = useTransform(progress, (p) =>
-    Math.max(0.35, 1 - Math.abs(p - index) * 0.4),
-  );
-  const scale = useTransform(progress, (p) =>
-    1 - Math.min(Math.abs(p - index) * 0.02, 0.03),
-  );
+  const opacity = useTransform(progress, (p) => Math.max(0.35, 1 - Math.abs(p - index) * 0.4));
+  const scale = useTransform(progress, (p) => 1 - Math.min(Math.abs(p - index) * 0.02, 0.03));
   return (
     <motion.li
       style={{ opacity, scale }}
@@ -153,12 +133,8 @@ function StepCard({
       <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
         {step.tag}
       </div>
-      <div className="mt-2 text-xl font-semibold tracking-tight">
-        {step.title}
-      </div>
-      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-        {step.body}
-      </p>
+      <div className="mt-2 text-xl font-semibold tracking-tight">{step.title}</div>
+      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
     </motion.li>
   );
 }

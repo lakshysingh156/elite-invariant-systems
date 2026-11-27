@@ -139,7 +139,7 @@ function Settings() {
         {tab === "Members" && (
           <Panel title={`Members · ${data.members.length}`}>
             <div className="divide-y divide-hairline">
-              {data.members.map((m: any) => (
+              {data.members.map((m) => (
                 <div key={m.id} className="flex items-center gap-3 px-4 py-3">
                   <div className="flex h-8 w-8 items-center justify-center rounded-full border border-hairline bg-surface font-mono text-[11px]">
                     {(m.isMe ? (data.me.email ?? "me") : m.user_id).slice(0, 2).toUpperCase()}

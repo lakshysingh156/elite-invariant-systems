@@ -20,29 +20,42 @@ function GithubPage() {
     queryFn: () => overviewFn(),
   });
 
-  const apis: any[] = data?.apis ?? [];
-  const prs: any[] = data?.prs ?? [];
+  const apis = data?.apis ?? [];
+  const prs = data?.prs ?? [];
 
   return (
     <>
       <PageHeader
         title="GitHub Integration"
-        description="Review-time contract enforcement on every pull request."
+        description="Migration evidence and documentation PRs generated from contract changes."
       />
       <PageBody className="space-y-6">
         <div className="grid gap-4 sm:grid-cols-3">
           <Panel className="p-4">
             <div className="flex items-center gap-2 text-sm">
-              <span className="h-2 w-2 rounded-full bg-stable live-dot" />
+              <span
+                className={cn(
+                  "h-2 w-2 rounded-full",
+                  data?.tokenConfigured ? "bg-stable" : "bg-muted-foreground",
+                )}
+              />
               Connection status
             </div>
             <div className="mt-2 flex items-center gap-2">
               <Github className="h-5 w-5" />
               <span className="font-mono text-sm">
-                {data?.connectedRepos ?? 0} repo{(data?.connectedRepos ?? 0) === 1 ? "" : "s"} linked
+                {data?.connectedRepos ?? 0} repo{(data?.connectedRepos ?? 0) === 1 ? "" : "s"}{" "}
+                linked
               </span>
             </div>
-            <div className="mt-1 font-mono text-xs text-stable">Token installed · healthy</div>
+            <div
+              className={cn(
+                "mt-1 font-mono text-xs",
+                data?.tokenConfigured ? "text-stable" : "text-muted-foreground",
+              )}
+            >
+              {data?.tokenConfigured ? "Token configured" : "GITHUB_TOKEN not configured"}
+            </div>
           </Panel>
           <Panel className="p-4">
             <div className="text-sm text-muted-foreground">PRs opened by Invariant</div>
@@ -78,7 +91,7 @@ function GithubPage() {
               {prs.map((p) => (
                 <a
                   key={p.id}
-                  href={p.github_pr_url}
+                  href={p.github_pr_url ?? undefined}
                   target="_blank"
                   rel="noreferrer"
                   className="flex items-center gap-3 px-4 py-3.5 hover:bg-surface-raised/60"

@@ -68,12 +68,7 @@ export interface DriftEvent {
   status: StatusKind;
 }
 
-export type IncidentStatus =
-  | "detected"
-  | "analyzing"
-  | "identified"
-  | "mitigating"
-  | "resolved";
+export type IncidentStatus = "detected" | "analyzing" | "identified" | "mitigating" | "resolved";
 export type IncidentSeverity = "critical" | "high" | "medium" | "low";
 
 export interface Incident {
@@ -109,9 +104,12 @@ export interface GraphNode {
 }
 
 export interface GraphEdge {
+  id?: string;
   source: string;
   target: string;
   weight: number;
+  endpointPath?: string | null;
+  method?: string | null;
 }
 
 export interface Citation {

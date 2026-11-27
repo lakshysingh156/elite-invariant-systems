@@ -17,7 +17,7 @@ function markdownBody(apiName: string, versionLabel: string, changes: BreakingCh
         `| \`${c.method ?? "—"}\` | \`${c.endpoint_path ?? "—"}\` | \`${c.target}\` | ${c.summary} |`,
     )
     .join("\n");
-  return `## ⚠ Breaking API changes detected
+  return `## Breaking API changes detected
 
 **API:** ${apiName}
 **Version:** ${versionLabel}
@@ -46,13 +46,17 @@ export async function openBreakingChangePr(opts: {
 
   try {
     return await createPr(octokit, owner, repo, opts);
-  } catch (e: any) {
-    const status = e?.status;
-    const remaining = e?.response?.headers?.["x-ratelimit-remaining"];
+  } catch (error) {
+    const details =
+      error && typeof error === "object"
+        ? (error as { status?: number; response?: { headers?: Record<string, string> } })
+        : {};
+    const status = details.status;
+    const remaining = details.response?.headers?.["x-ratelimit-remaining"];
     if ((status === 403 || status === 429) && String(remaining) === "0") {
       throw new Error("GitHub rate limit hit — PR not created, will retry on next diff");
     }
-    throw e;
+    throw error;
   }
 }
 
@@ -62,7 +66,6 @@ async function createPr(
   repo: string,
   opts: { repo: string; apiName: string; versionLabel: string; changes: BreakingChange[] },
 ): Promise<{ url: string; number: number }> {
-
   const { data: repoInfo } = await octokit.repos.get({ owner, repo });
   const base = repoInfo.default_branch;
 
@@ -105,7 +108,7 @@ async function createPr(
     repo,
     base,
     head: branch,
-    title: `⚠ Breaking API changes detected: ${opts.apiName}`,
+    title: `[Invariant] Breaking API changes detected: ${opts.apiName}`,
     body,
   });
 

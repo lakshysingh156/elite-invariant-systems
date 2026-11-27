@@ -56,10 +56,7 @@ export function GenomeRing({
       </svg>
       {showLabel && (
         <span
-          className={cn(
-            "absolute font-mono font-semibold tabular-nums",
-            scoreTone(score),
-          )}
+          className={cn("absolute font-mono font-semibold tabular-nums", scoreTone(score))}
           style={{ fontSize: size * 0.28 }}
         >
           {score}

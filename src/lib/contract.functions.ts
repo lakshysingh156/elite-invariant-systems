@@ -1,8 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-async function orgId(supabase: any, userId: string) {
+async function orgId(supabase: SupabaseClient<Database>, userId: string) {
   const { data } = await supabase
     .from("organization_members")
     .select("org_id")
@@ -16,9 +18,7 @@ async function orgId(supabase: any, userId: string) {
 
 export const getContractIntelligence = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((raw: unknown) =>
-    z.object({ apiId: z.string().uuid().optional() }).parse(raw ?? {}),
-  )
+  .validator((raw: unknown) => z.object({ apiId: z.string().uuid().optional() }).parse(raw ?? {}))
   .handler(async ({ context, data }) => {
     const org = await orgId(context.supabase, context.userId);
 

@@ -145,9 +145,7 @@ export function TopologyField({ className }: { className?: string }) {
         ctx.beginPath();
         ctx.moveTo(px(a), py(a));
         ctx.lineTo(px(b), py(b));
-        ctx.strokeStyle = inBlast
-          ? "rgba(240,120,120,0.18)"
-          : "rgba(150,160,175,0.09)";
+        ctx.strokeStyle = inBlast ? "rgba(240,120,120,0.18)" : "rgba(150,160,175,0.09)";
         ctx.lineWidth = inBlast ? 1.1 : 0.7;
         ctx.stroke();
       }

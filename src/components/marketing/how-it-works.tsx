@@ -12,30 +12,30 @@ const steps = [
   {
     icon: Radio,
     label: "Collector",
-    title: "Capture every call",
-    body: "A lightweight SDK or proxy streams request/response samples and registered specs into the pipeline.",
-    code: "collector → sampling → queue",
+    title: "Bring specs and telemetry",
+    body: "Upload an OpenAPI spec, schedule a spec URL check, or send bounded runtime metric batches.",
+    code: "spec upload · scheduled poll · runtime http",
   },
   {
     icon: GitCompareArrows,
     label: "Analyzer",
     title: "Diff the contract",
-    body: "Specs and live traffic are compared semantically against the last known-good baseline.",
-    code: "openapi + runtime → unified graph",
+    body: "New spec versions are compared semantically; runtime health is compared with its recent traffic baseline.",
+    code: "openapi diff · runtime baseline",
   },
   {
     icon: Boxes,
     label: "Blast radius",
     title: "Map the impact",
-    body: "The reliability graph resolves exactly which services and endpoints a change affects.",
-    code: "graph.trace(change) → 3 svc · 12 ep",
+    body: "Mapped service dependencies identify which consumers share the changed method and path.",
+    code: "dependency match → affected consumers",
   },
   {
     icon: Sparkles,
     label: "Copilot",
-    title: "Investigate & resolve",
-    body: "The AI copilot correlates signals into an incident, cites root cause, and drafts a patch.",
-    code: "claude-sonnet + rag → incident",
+    title: "Investigate and plan",
+    body: "Ask the analyst about workspace evidence, then export a deterministic migration plan for human review.",
+    code: "workspace evidence → migration markdown",
   },
 ];
 
@@ -70,7 +70,7 @@ export function HowItWorks() {
         <div className="text-center">
           <Eyebrow>How it works</Eyebrow>
           <h2 className="mx-auto mt-5 max-w-xl text-balance text-4xl font-bold tracking-[-0.02em] sm:text-5xl">
-            From raw traffic to a resolved incident.
+            From API change to migration plan.
           </h2>
         </div>
 
@@ -111,9 +111,7 @@ export function HowItWorks() {
                     </span>
                   </div>
                   <h3 className="mt-3 text-lg font-semibold">{s.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                    {s.body}
-                  </p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
                   <code
                     className={`mt-3 inline-block rounded-md bg-background/60 px-2.5 py-1 font-mono text-[11px] text-signal/90 ring-1 ring-inset ring-hairline`}
                   >

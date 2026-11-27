@@ -35,7 +35,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
@@ -78,16 +78,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Invariant. — The AI reliability engineer for your APIs" },
+      { title: "Invariant. — API contract and runtime reliability" },
       {
         name: "description",
         content:
-          "Invariant watches every API your team depends on, detects contract and runtime drift the instant it happens, shows exactly what code it breaks, and helps you resolve it faster every time.",
+          "Compare OpenAPI versions semantically, map affected consumers, analyze runtime latency and errors, and export reviewable migration plans.",
       },
       { name: "author", content: "Invariant" },
       {
         property: "og:title",
-        content: "Invariant. — The AI reliability engineer for your APIs",
+        content: "Invariant. — API contract and runtime reliability",
       },
       {
         property: "og:description",

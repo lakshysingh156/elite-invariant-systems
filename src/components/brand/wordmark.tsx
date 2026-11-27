@@ -34,13 +34,7 @@ export function BrandMark({
   );
 }
 
-export function Wordmark({
-  className,
-  size = "md",
-}: {
-  className?: string;
-  size?: "sm" | "md";
-}) {
+export function Wordmark({ className, size = "md" }: { className?: string; size?: "sm" | "md" }) {
   return (
     <span
       className={cn(
@@ -49,10 +43,7 @@ export function Wordmark({
         className,
       )}
     >
-      <BrandMark
-        size={size === "md" ? 22 : 18}
-        className="text-foreground"
-      />
+      <BrandMark size={size === "md" ? 22 : 18} className="text-foreground" />
       <span>
         Invariant<span className="text-brand">.</span>
       </span>

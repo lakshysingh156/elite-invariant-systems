@@ -2,9 +2,11 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-async function currentOrgId(supabase: any, userId: string): Promise<string> {
+async function currentOrgId(supabase: SupabaseClient<Database>, userId: string): Promise<string> {
   const { data } = await supabase
     .from("organization_members")
     .select("org_id")
@@ -17,9 +19,7 @@ async function currentOrgId(supabase: any, userId: string): Promise<string> {
 
 export const listCopilotThread = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((raw: unknown) =>
-    z.object({ threadId: z.string().uuid() }).parse(raw),
-  )
+  .validator((raw: unknown) => z.object({ threadId: z.string().uuid() }).parse(raw))
   .handler(async ({ context, data }) => {
     const { data: rows, error } = await context.supabase
       .from("copilot_messages")
@@ -32,7 +32,7 @@ export const listCopilotThread = createServerFn({ method: "GET" })
 
 export const askCopilot = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((raw: unknown) =>
+  .validator((raw: unknown) =>
     z
       .object({
         threadId: z.string().uuid(),
@@ -99,10 +99,10 @@ export const askCopilot = createServerFn({ method: "POST" })
 
     const messages = [
       { role: "system" as const, content: systemPrompt },
-      ...((prevTurnsRes.data ?? []).map((t) => ({
+      ...(prevTurnsRes.data ?? []).map((t) => ({
         role: t.role as "user" | "assistant",
         content: t.content,
-      }))),
+      })),
     ];
 
     let answer: string;

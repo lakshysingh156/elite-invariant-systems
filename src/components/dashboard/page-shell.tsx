@@ -22,9 +22,7 @@ export function PageHeader({
           </div>
         )}
         <h1 className="truncate text-xl font-semibold tracking-tight">{title}</h1>
-        {description && (
-          <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-        )}
+        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
     </div>
@@ -62,12 +60,7 @@ export function Panel({
   action?: React.ReactNode;
 }) {
   return (
-    <div
-      className={cn(
-        "rounded-xl border border-hairline bg-surface/60",
-        className,
-      )}
-    >
+    <div className={cn("rounded-xl border border-hairline bg-surface/60", className)}>
       {title && (
         <div className="flex items-center justify-between border-b border-hairline px-4 py-3">
           <span className="text-sm font-medium">{title}</span>

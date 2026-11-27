@@ -87,10 +87,7 @@ export function ReliabilityScore() {
               { l: "Confidence", v: "0.94", tone: "text-foreground" },
               { l: "Active risks", v: "3", tone: "text-drift" },
             ].map((k) => (
-              <div
-                key={k.l}
-                className="rounded-lg border border-hairline bg-background/40 p-3"
-              >
+              <div key={k.l} className="rounded-lg border border-hairline bg-background/40 p-3">
                 <div className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                   {k.l}
                 </div>

@@ -92,6 +92,8 @@ export function ForceGraph({
     let w = 0;
     let h = 0;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const xForce = forceX(400).strength(0.09);
+    const yForce = forceY(300).strength(0.09);
     const resize = () => {
       const rect = wrap.getBoundingClientRect();
       w = rect.width;
@@ -100,26 +102,25 @@ export function ForceGraph({
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       sim.force("center", forceCenter(w / 2, h / 2));
-      (sim.force("x") as any)?.x(w / 2);
-      (sim.force("y") as any)?.y(h / 2);
+      xForce.x(w / 2);
+      yForce.y(h / 2);
       sim.alpha(0.5).restart();
     };
 
     const sim = forceSimulation(simNodes)
       .force(
         "link",
-        forceLink(simLinks)
-          .id((d: any) => d.id)
-          .distance((l: any) => 110 + (4 - l.weight) * 20)
+        forceLink<SimNode, SimLink>(simLinks)
+          .id((node) => node.id)
+          .distance((link) => 110 + (4 - link.weight) * 20)
           .strength(0.4),
       )
       .force("charge", forceManyBody().strength(-540))
       .force("collide", forceCollide(46))
-      .force("x", forceX(400).strength(0.09))
-      .force("y", forceY(300).strength(0.09))
+      .force("x", xForce)
+      .force("y", yForce)
       .alphaDecay(0.018);
     simRef.current = sim;
-
 
     const draw = () => {
       const st = stateRef.current;
@@ -128,23 +129,20 @@ export function ForceGraph({
 
       // edges
       for (const l of st.links) {
-        const active =
-          !hlSet || (hlSet.has(l.source.id) && hlSet.has(l.target.id));
+        const active = !hlSet || (hlSet.has(l.source.id) && hlSet.has(l.target.id));
         ctx.beginPath();
         ctx.moveTo(l.source.x, l.source.y);
         // slight curve
         const mx = (l.source.x + l.target.x) / 2;
         const my = (l.source.y + l.target.y) / 2 - 12;
         ctx.quadraticCurveTo(mx, my, l.target.x, l.target.y);
-        ctx.strokeStyle = active
-          ? "rgba(120, 220, 170, 0.35)"
-          : "rgba(150, 160, 175, 0.1)";
+        ctx.strokeStyle = active ? "rgba(120, 220, 170, 0.35)" : "rgba(150, 160, 175, 0.1)";
         ctx.lineWidth = active ? 1.4 : 0.8;
         ctx.stroke();
 
         // animated trace packet along highlighted edges
         if (active && hlSet && animateTrace && !reduce) {
-          const p = ((st.t * 0.01) % 1);
+          const p = (st.t * 0.01) % 1;
           const px = (1 - p) * (1 - p) * l.source.x + 2 * (1 - p) * p * mx + p * p * l.target.x;
           const py = (1 - p) * (1 - p) * l.source.y + 2 * (1 - p) * p * my + p * p * l.target.y;
           ctx.beginPath();
@@ -192,11 +190,8 @@ export function ForceGraph({
 
         // label
         if (!dim && (isSel || n.type === "service" || n.type === "external")) {
-          ctx.font =
-            "500 10px ui-monospace, 'JetBrains Mono', monospace";
-          ctx.fillStyle = isSel
-            ? "rgba(245,247,250,0.95)"
-            : "rgba(200,205,215,0.7)";
+          ctx.font = "500 10px ui-monospace, 'JetBrains Mono', monospace";
+          ctx.fillStyle = isSel ? "rgba(245,247,250,0.95)" : "rgba(200,205,215,0.7)";
           ctx.textAlign = "center";
           ctx.fillText(n.label, n.x, n.y + r + 12);
         }
@@ -218,8 +213,7 @@ export function ForceGraph({
       return { x: e.clientX - rect.left, y: e.clientY - rect.top };
     };
     const pick = (x: number, y: number) =>
-      stateRef.current.nodes.find((n) => Math.hypot(n.x - x, n.y - y) < 14) ||
-      null;
+      stateRef.current.nodes.find((n) => Math.hypot(n.x - x, n.y - y) < 14) || null;
 
     const onMove = (e: MouseEvent) => {
       if (!interactive) return;

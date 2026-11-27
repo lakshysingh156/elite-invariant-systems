@@ -54,10 +54,10 @@ function Contract() {
   const changes = data.changes;
   const versions = data.versions;
   const counts = order.reduce(
-    (acc, s) => ({ ...acc, [s]: changes.filter((c: any) => c.severity === s).length }),
+    (acc, s) => ({ ...acc, [s]: changes.filter((c) => c.severity === s).length }),
     {} as Record<Severity, number>,
   );
-  const selected = data.apis.find((a: any) => a.id === data.selectedId);
+  const selected = data.apis.find((a) => a.id === data.selectedId);
 
   return (
     <>
@@ -76,7 +76,7 @@ function Contract() {
                 }}
                 className="rounded-lg border border-hairline bg-surface px-3 py-2 font-mono text-xs text-foreground outline-none"
               >
-                {data.apis.map((a: any) => (
+                {data.apis.map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.name}
                   </option>
@@ -129,12 +129,12 @@ function Contract() {
             {order
               .filter((s) => filter === "all" || filter === s)
               .map((sev) => {
-                const items = changes.filter((c: any) => c.severity === sev);
+                const items = changes.filter((c) => c.severity === sev);
                 if (!items.length) return null;
                 return (
                   <Panel key={sev} title={`${groupLabels[sev]} · ${items.length}`}>
                     <div className="divide-y divide-hairline">
-                      {items.map((c: any) => {
+                      {items.map((c) => {
                         const open = expanded === c.id;
                         return (
                           <div key={c.id}>

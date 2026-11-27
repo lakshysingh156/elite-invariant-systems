@@ -94,13 +94,7 @@ const severityLabel: Record<Severity, string> = {
   safe: "Safe",
 };
 
-export function SeverityPill({
-  severity,
-  className,
-}: {
-  severity: Severity;
-  className?: string;
-}) {
+export function SeverityPill({ severity, className }: { severity: Severity; className?: string }) {
   const t = toneMap[severityTone[severity]];
   return (
     <span
@@ -145,11 +139,7 @@ export function IncidentStatusBadge({
       )}
     >
       <span
-        className={cn(
-          "h-1.5 w-1.5 rounded-full",
-          t.dot,
-          status !== "resolved" && "live-dot",
-        )}
+        className={cn("h-1.5 w-1.5 rounded-full", t.dot, status !== "resolved" && "live-dot")}
       />
       {status}
     </span>

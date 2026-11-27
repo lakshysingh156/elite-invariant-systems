@@ -20,7 +20,11 @@ export function allowedGithubOwners(): string[] {
 
 /** Normalizes and validates an "owner/repo" string. Throws a user-safe error. */
 export function normalizeGithubRepo(input: string): string {
-  const repo = input.trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\.git$/i, "").replace(/\/+$/, "");
+  const repo = input
+    .trim()
+    .replace(/^https?:\/\/github\.com\//i, "")
+    .replace(/\.git$/i, "")
+    .replace(/\/+$/, "");
   if (!REPO_RE.test(repo)) {
     throw new Error('GitHub repository must be in "owner/repo" form.');
   }
@@ -59,9 +63,7 @@ export async function assertRepoClaimable(repo: string, orgId: string, apiId?: s
     .select("id, org_id")
     .eq("github_repo", repo);
   if (error) throw new Error(error.message);
-  const conflict = (data ?? []).find(
-    (row: any) => row.org_id !== orgId && row.id !== apiId,
-  );
+  const conflict = (data ?? []).find((row) => row.org_id !== orgId && row.id !== apiId);
   if (conflict) {
     throw new Error("This GitHub repository is already linked by another workspace.");
   }

@@ -1,13 +1,17 @@
-// Single source of truth for: diff a spec against the API's current version,
-// persist the new api_version + endpoints + contract_changes, rescore the API,
-// and auto-open an incident on breaking changes.
-//
-// Used by both the manual upload flow (submitSpecVersion) and the scheduled
-// monitor endpoint (/api/public/hooks/monitor-apis).
+import { createHash, randomUUID } from "node:crypto";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database, Json } from "@/integrations/supabase/types";
+import {
+  diffOpenApiSpecs,
+  stableStringify,
+  summarizeSeverity,
+  type OpenApiSpec,
+  type Operation,
+} from "./openapi-diff";
 
-import { diffOpenApiSpecs, summarizeSeverity } from "./openapi-diff";
-
-const HTTP_METHODS = ["get", "post", "put", "patch", "delete", "head", "options"];
+const HTTP_METHODS = ["get", "post", "put", "patch", "delete", "head", "options"] as const;
+type ServerSupabase = SupabaseClient<Database>;
+type FlatOperation = { method: string; path: string; operationId?: string; op: Operation };
 
 export type ApplySpecDiffResult = {
   versionId: string;
@@ -17,40 +21,67 @@ export type ApplySpecDiffResult = {
   status: "stable" | "drifting" | "breaking";
   genome: number;
   incidentId: string | null;
+  unchanged: boolean;
 };
 
-export function parseSpecText(specText: string): any {
-  let spec: any;
+type SnapshotRpcResult = {
+  version_id: string;
+  version_label: string;
+  endpoint_count: number;
+  summary: ApplySpecDiffResult["summary"];
+  status: ApplySpecDiffResult["status"];
+  genome: number;
+  incident_id: string | null;
+  unchanged: boolean;
+};
+
+function record(value: unknown): Record<string, unknown> | undefined {
+  return value !== null && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : undefined;
+}
+
+export function parseSpecText(specText: string): OpenApiSpec {
+  let spec: unknown;
   try {
     spec = JSON.parse(specText);
   } catch {
     throw new Error("Unable to parse spec — please provide valid JSON OpenAPI.");
   }
-  if (!spec || typeof spec !== "object" || Array.isArray(spec))
-    throw new Error("Spec must be a JSON object.");
+  const value = record(spec);
+  if (!value) throw new Error("Spec must be a JSON object.");
 
-  const hasVersionField =
-    typeof spec.openapi === "string" || typeof spec.swagger === "string";
-  const hasPaths = spec.paths && typeof spec.paths === "object" && !Array.isArray(spec.paths);
-  if (!hasVersionField || !hasPaths) {
+  const hasVersionField = typeof value.openapi === "string" || typeof value.swagger === "string";
+  const paths = record(value.paths);
+  if (!hasVersionField || !paths) {
     throw new Error("Doesn't look like a valid OpenAPI spec (missing openapi/paths).");
   }
-  return spec;
+  return value as OpenApiSpec;
 }
 
-function flattenOperations(spec: any) {
-  const flat: Array<{ method: string; path: string; operationId?: string; op: any }> = [];
-  for (const [path, item] of Object.entries((spec?.paths ?? {}) as Record<string, any>)) {
-    for (const m of HTTP_METHODS) {
-      const op = (item as any)?.[m];
-      if (op) flat.push({ method: m.toUpperCase(), path, operationId: op.operationId, op });
+export function fingerprintSpec(spec: unknown): string {
+  return createHash("sha256").update(stableStringify(spec)).digest("hex");
+}
+
+function flattenOperations(spec: OpenApiSpec): FlatOperation[] {
+  const flat: FlatOperation[] = [];
+  for (const [path, item] of Object.entries(spec.paths ?? {})) {
+    for (const method of HTTP_METHODS) {
+      const op = record(item[method]);
+      if (!op) continue;
+      flat.push({
+        method: method.toUpperCase(),
+        path,
+        operationId: typeof op.operationId === "string" ? op.operationId : undefined,
+        op: op as Operation,
+      });
     }
   }
   return flat;
 }
 
 async function runSpecDiff(
-  supabase: any,
+  supabase: ServerSupabase,
   apiId: string,
   specText: string,
   versionLabel?: string,
@@ -67,206 +98,133 @@ async function runSpecDiff(
   if (apiErr) throw new Error(apiErr.message);
   if (!api) throw new Error("API not found or you don't have access to it.");
 
-  let previousSpec: any = {};
-  let previousVersionId: string | null = null;
+  let previousSpec: OpenApiSpec = {};
   if (api.current_version_id) {
-    const { data: prev } = await supabase
+    const { data: prev, error: prevErr } = await supabase
       .from("api_versions")
       .select("id, spec")
       .eq("id", api.current_version_id)
       .maybeSingle();
-    if (prev) {
-      previousSpec = prev.spec ?? {};
-      previousVersionId = prev.id as string;
-    }
+    if (prevErr) throw new Error(prevErr.message);
+    if (prev) previousSpec = record(prev.spec) ?? {};
   }
 
   const changes = diffOpenApiSpecs(previousSpec, spec);
   const summary = summarizeSeverity(changes);
-  const total = changes.length;
+  const info = record(spec.info);
   const label =
-    versionLabel?.trim() || spec.info?.version || new Date().toISOString().slice(0, 10);
+    versionLabel?.trim() ||
+    (typeof info?.version === "string" ? info.version : undefined) ||
+    new Date().toISOString().slice(0, 10);
 
-  if (previousVersionId) {
-    await supabase.from("api_versions").update({ is_current: false }).eq("id", previousVersionId);
-  }
-
-  const { data: versionRow, error: vErr } = await supabase
-    .from("api_versions")
-    .insert({
-      api_id: apiId,
-      version: label,
-      spec,
-      source,
-      endpoint_count: flat.length,
-      change_count: total,
-      breaking_count: summary.breaking,
-      is_current: true,
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: snapshot, error: snapshotErr } = await supabaseAdmin
+    .rpc("apply_spec_snapshot", {
+      _api_id: apiId,
+      _spec: spec as unknown as Json,
+      _fingerprint: fingerprintSpec(spec),
+      _version: label,
+      _source: source,
+      _endpoints: flat.map((entry) => ({
+        method: entry.method,
+        path: entry.path,
+        operation_id: entry.operationId ?? null,
+        op: entry.op,
+      })) as unknown as Json,
+      _changes: changes.map((change) => ({
+        ...change,
+        endpoint_path: change.endpoint_path || null,
+      })) as unknown as Json,
     })
-    .select("id")
-    .single();
-  if (vErr) throw new Error(vErr.message);
-  const versionId = versionRow.id as string;
+    .single<SnapshotRpcResult>();
+  if (snapshotErr) throw new Error(snapshotErr.message);
 
-  if (flat.length) {
-    const { error: eErr } = await supabase.from("endpoints").insert(
-      flat.map((e) => ({
-        version_id: versionId,
-        api_id: apiId,
-        method: e.method,
-        path: e.path,
-        operation_id: e.operationId ?? null,
-        spec: e.op,
-      })),
-    );
-    if (eErr) throw new Error(eErr.message);
-  }
+  const result: ApplySpecDiffResult = {
+    versionId: snapshot.version_id,
+    versionLabel: snapshot.version_label,
+    endpointCount: snapshot.endpoint_count,
+    summary: snapshot.summary,
+    status: snapshot.status,
+    genome: snapshot.genome,
+    incidentId: snapshot.incident_id,
+    unchanged: snapshot.unchanged,
+  };
 
-  if (changes.length) {
-    const { error: cErr } = await supabase.from("contract_changes").insert(
-      changes.map((c) => ({
-        api_id: apiId,
-        from_version_id: previousVersionId,
-        to_version_id: versionId,
-        severity: c.severity,
-        kind: c.kind,
-        endpoint_path: c.endpoint_path,
-        method: c.method,
-        target: c.target,
-        summary: c.summary,
-        before_snippet: c.before_snippet,
-        after_snippet: c.after_snippet,
-      })),
-    );
-    if (cErr) throw new Error(cErr.message);
-  }
+  if (snapshot.unchanged || !snapshot.incident_id || summary.breaking === 0) return result;
 
-  const status: "stable" | "drifting" | "breaking" =
-    summary.breaking > 0 ? "breaking" : summary.risky > 0 ? "drifting" : "stable";
-  const genome = Math.max(0, 100 - summary.breaking * 15 - summary.risky * 5);
-
-  const { error: uErr } = await supabase
-    .from("apis")
-    .update({
-      current_version_id: versionId,
-      status,
-      genome,
-      last_checked: new Date().toISOString(),
-    })
-    .eq("id", apiId);
-  if (uErr) throw new Error(uErr.message);
-
-  let incidentId: string | null = null;
-  if (summary.breaking > 0) {
-    const affected = new Set(
-      changes.filter((c) => c.severity === "breaking").map((c) => c.endpoint_path),
-    ).size;
-    const { data: inc } = await supabase
-      .from("incidents")
-      .insert({
-        org_id: api.org_id,
-        api_id: apiId,
-        code: `INC-${Date.now()}`,
-        title: `Breaking change detected: ${api.name}`,
-        severity: "critical",
-        status: "detected",
-        summary: `Version ${label} introduced ${summary.breaking} breaking change${
-          summary.breaking > 1 ? "s" : ""
-        } (${summary.risky} risky, ${summary.safe} safe) across ${affected} endpoint${
-          affected === 1 ? "" : "s"
-        }.`,
-        affected_endpoints: affected,
-      })
-      .select("id")
-      .maybeSingle();
-    incidentId = (inc?.id as string) ?? null;
-
-    if (incidentId) {
-      await supabase.from("incident_events").insert([
-        {
-          incident_id: incidentId,
-          kind: "breaking",
-          label: "Contract diff completed",
-          detail: `${summary.breaking} breaking changes across ${affected} endpoints`,
-        },
-      ]);
-
-      // Real GitHub PR with a migration note for the breaking changes.
-      if (api.github_repo && process.env["GITHUB_TOKEN"]) {
-        try {
-          const { isGithubRepoPermitted } = await import("./github-guard.server");
-          if (!isGithubRepoPermitted(api.github_repo as string)) {
-            throw new Error("Linked GitHub repository is not permitted for the shared token.");
-          }
-          const { openBreakingChangePr } = await import("./github-pr.server");
-
-          const pr = await openBreakingChangePr({
-            repo: api.github_repo as string,
-            apiName: api.name as string,
-            versionLabel: label,
-            changes: changes
-              .filter((c) => c.severity === "breaking")
-              .map((c) => ({
-                endpoint_path: c.endpoint_path ?? null,
-                method: c.method ?? null,
-                target: c.target,
-                summary: c.summary,
-              })),
-          });
-          if (pr) {
-            await supabase
-              .from("incidents")
-              .update({ github_pr_url: pr.url, github_pr_number: pr.number })
-              .eq("id", incidentId);
-            await supabase.from("incident_events").insert([
-              {
-                incident_id: incidentId,
-                kind: "github",
-                label: "Pull request opened",
-                detail: pr.url,
-              },
-            ]);
-          }
-        } catch (e) {
-          console.error("[invariant] GitHub PR creation failed:", e);
-        }
+  if (api.github_repo && process.env["GITHUB_TOKEN"]) {
+    try {
+      const { isGithubRepoPermitted } = await import("./github-guard.server");
+      if (!isGithubRepoPermitted(api.github_repo)) {
+        throw new Error("Linked GitHub repository is not permitted for the shared token.");
       }
+      const { data: incident, error: incidentLookupErr } = await supabaseAdmin
+        .from("incidents")
+        .select("github_pr_url")
+        .eq("id", snapshot.incident_id)
+        .maybeSingle();
+      if (incidentLookupErr) throw incidentLookupErr;
+      if (incident?.github_pr_url) return result;
+
+      const { openBreakingChangePr } = await import("./github-pr.server");
+      const pr = await openBreakingChangePr({
+        repo: api.github_repo,
+        apiName: api.name,
+        versionLabel: label,
+        changes: changes
+          .filter((change) => change.severity === "breaking")
+          .map((change) => ({
+            endpoint_path: change.endpoint_path || null,
+            method: change.method,
+            target: change.target,
+            summary: change.summary,
+          })),
+      });
+      if (pr) {
+        const { error: incidentErr } = await supabaseAdmin
+          .from("incidents")
+          .update({ github_pr_url: pr.url, github_pr_number: pr.number })
+          .eq("id", snapshot.incident_id);
+        if (incidentErr) throw incidentErr;
+        const { error: eventErr } = await supabaseAdmin.from("incident_events").insert({
+          incident_id: snapshot.incident_id,
+          kind: "github",
+          label: "Pull request opened",
+          detail: pr.url,
+        });
+        if (eventErr) throw eventErr;
+      }
+    } catch (error) {
+      console.error("[invariant] GitHub PR creation failed:", error);
     }
   }
 
-  return {
-    versionId,
-    versionLabel: label,
-    endpointCount: flat.length,
-    summary: { ...summary, total },
-    status,
-    genome,
-    incidentId,
-  };
+  return result;
 }
 
-/**
- * Concurrency-guarded entry point. Claims the api row via the
- * claim_api_processing RPC (which also recovers locks older than 2 minutes)
- * so a manual upload and a scheduled monitor run can never both write a new
- * "current" version for the same api.
- */
 export async function applySpecDiff(
-  supabase: any,
+  supabase: ServerSupabase,
   apiId: string,
   specText: string,
   versionLabel?: string,
   source: "upload" | "monitor" = "upload",
 ): Promise<ApplySpecDiffResult> {
-  // Validate before taking the lock so bad input never blocks the api.
   parseSpecText(specText);
+  if (source !== "monitor") {
+    const { data: api, error } = await supabase
+      .from("apis")
+      .select("id")
+      .eq("id", apiId)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!api) throw new Error("API not found or you don't have access to it.");
+  }
 
-  // The lock helpers are privileged (SECURITY DEFINER) and are no longer
-  // callable by end users — take/release the lock with the service-role client.
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
+  const token = randomUUID();
   const { data: claimed, error: claimErr } = await supabaseAdmin.rpc("claim_api_processing", {
     _api_id: apiId,
+    _token: token,
   });
   if (claimErr) throw new Error(claimErr.message);
   if (!claimed) {
@@ -276,12 +234,14 @@ export async function applySpecDiff(
   try {
     return await runSpecDiff(supabase, apiId, specText, versionLabel, source);
   } finally {
-    await supabaseAdmin.rpc("release_api_processing", { _api_id: apiId });
+    const { error: releaseErr } = await supabaseAdmin.rpc("release_api_processing", {
+      _api_id: apiId,
+      _token: token,
+    });
+    if (releaseErr) console.error("[invariant] Failed to release API processing lock:", releaseErr);
   }
 }
 
-
-/** Whether an api row is due for a scheduled re-check, per its monitor_interval. */
 export function isDue(monitorInterval: string, lastChecked: string | null): boolean {
   if (!lastChecked) return true;
   const minutes: Record<string, number> = { "5m": 5, "15m": 15, "1h": 60, "6h": 360, "24h": 1440 };

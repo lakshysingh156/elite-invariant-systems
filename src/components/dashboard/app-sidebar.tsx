@@ -27,6 +27,9 @@ import {
 } from "@/components/ui/sidebar";
 import { Wordmark } from "@/components/brand/wordmark";
 import { cn } from "@/lib/utils";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getWorkspaceSettings } from "@/lib/workspace.functions";
 
 const groups = [
   {
@@ -62,8 +65,15 @@ export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const isActive = (url: string) =>
-    url === "/apis" ? path.startsWith("/apis") : path === url;
+  const settingsFn = useServerFn(getWorkspaceSettings);
+  const { data: settings } = useQuery({
+    queryKey: ["workspace-settings"],
+    queryFn: () => settingsFn(),
+  });
+  const email = settings?.me.email ?? "Workspace member";
+  const workspaceName = settings?.org?.name ?? "Workspace";
+  const initials = email.slice(0, 2).toUpperCase();
+  const isActive = (url: string) => (url === "/apis" ? path.startsWith("/apis") : path === url);
 
   return (
     <Sidebar collapsible="icon" className="border-hairline">
@@ -100,11 +110,7 @@ export function AppSidebar() {
                   const active = isActive(item.url);
                   return (
                     <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton
-                        asChild
-                        isActive={active}
-                        tooltip={item.title}
-                      >
+                      <SidebarMenuButton asChild isActive={active} tooltip={item.title}>
                         <Link to={item.url} className="group/link">
                           <item.icon
                             className={cn(
@@ -113,9 +119,7 @@ export function AppSidebar() {
                             )}
                           />
                           <span
-                            className={cn(
-                              active ? "text-foreground" : "text-muted-foreground",
-                            )}
+                            className={cn(active ? "text-foreground" : "text-muted-foreground")}
                           >
                             {item.title}
                           </span>
@@ -133,21 +137,23 @@ export function AppSidebar() {
       <SidebarFooter className="border-t border-hairline">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" tooltip="Maya Chen">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-analyzing/20 font-mono text-xs font-semibold text-analyzing ring-1 ring-inset ring-analyzing/30">
-                MC
-              </span>
-              {!collapsed && (
-                <>
-                  <div className="flex flex-1 flex-col text-left leading-tight">
-                    <span className="text-sm font-medium">Maya Chen</span>
-                    <span className="text-xs text-muted-foreground">
-                      Acme · Platform
-                    </span>
-                  </div>
-                  <ChevronsUpDown className="h-4 w-4 text-muted-foreground" />
-                </>
-              )}
+            <SidebarMenuButton asChild size="lg" tooltip={email}>
+              <Link to="/settings">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-analyzing/20 font-mono text-xs font-semibold text-analyzing ring-1 ring-inset ring-analyzing/30">
+                  {initials}
+                </span>
+                {!collapsed && (
+                  <>
+                    <div className="flex min-w-0 flex-1 flex-col text-left leading-tight">
+                      <span className="truncate text-sm font-medium">{email}</span>
+                      <span className="truncate text-xs text-muted-foreground">
+                        {workspaceName}
+                      </span>
+                    </div>
+                    <ChevronsUpDown className="h-4 w-4 text-muted-foreground" />
+                  </>
+                )}
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

@@ -2,8 +2,20 @@ import type { GraphNode, GraphEdge } from "@/types";
 
 export const graphNodes: GraphNode[] = [
   { id: "checkout-web", label: "checkout-web", type: "service", status: "breaking", health: 58 },
-  { id: "payments-service", label: "payments-service", type: "service", status: "breaking", health: 61 },
-  { id: "receipts-worker", label: "receipts-worker", type: "service", status: "drifting", health: 74 },
+  {
+    id: "payments-service",
+    label: "payments-service",
+    type: "service",
+    status: "breaking",
+    health: 61,
+  },
+  {
+    id: "receipts-worker",
+    label: "receipts-worker",
+    type: "service",
+    status: "drifting",
+    health: 74,
+  },
   { id: "orders-api", label: "orders-api", type: "service", status: "stable", health: 92 },
   { id: "notifications", label: "notifications", type: "service", status: "stable", health: 95 },
   { id: "search-web", label: "search-web", type: "service", status: "drifting", health: 80 },
