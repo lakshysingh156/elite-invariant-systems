@@ -2,7 +2,6 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
 import { Wordmark } from "@/components/brand/wordmark";
 import { toast } from "sonner";
 
@@ -64,16 +63,11 @@ function AuthPage() {
   const google = async () => {
     setGoogleLoading(true);
     try {
-      const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin + "/auth",
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.origin + "/dashboard" },
       });
-      if (result.error) {
-        const message =
-          typeof result.error === "object" && result.error !== null && "message" in result.error
-            ? String(result.error.message)
-            : String(result.error);
-        throw new Error(message);
-      }
+      if (error) throw error;
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Google sign-in failed");
       setGoogleLoading(false);

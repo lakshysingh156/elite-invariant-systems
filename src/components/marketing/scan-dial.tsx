@@ -37,10 +37,10 @@ function Dial() {
             const r1 = long ? 150 : mid ? 158 : 162;
             const r2 = 176;
             const rad = (angle * Math.PI) / 180;
-            const x1 = 200 + r1 * Math.cos(rad);
-            const y1 = 200 + r1 * Math.sin(rad);
-            const x2 = 200 + r2 * Math.cos(rad);
-            const y2 = 200 + r2 * Math.sin(rad);
+            const x1 = Number((200 + r1 * Math.cos(rad)).toFixed(3));
+            const y1 = Number((200 + r1 * Math.sin(rad)).toFixed(3));
+            const x2 = Number((200 + r2 * Math.cos(rad)).toFixed(3));
+            const y2 = Number((200 + r2 * Math.sin(rad)).toFixed(3));
             return (
               <line
                 key={i}

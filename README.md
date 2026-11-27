@@ -2,7 +2,9 @@
 
 **API contract intelligence, consumer impact, and runtime reliability in one workspace.**
 
-[![Quality checks](https://github.com/lakshysingh156/elite-invariant-systems/actions/workflows/test.yml/badge.svg)](https://github.com/lakshysingh156/elite-invariant-systems/actions/workflows/test.yml) [![Live demo](https://img.shields.io/badge/demo-live-brightgreen)](https://id-preview--9ae59306-b9cb-4dc7-93cd-6909ef876ca8.lovable.app)
+[![Quality checks](https://github.com/lakshysingh156/elite-invariant-systems/actions/workflows/test.yml/badge.svg)](https://github.com/lakshysingh156/elite-invariant-systems/actions/workflows/test.yml)
+
+**Temporary live preview:** [Open Invariant](https://harper-zus-susan-geographical.trycloudflare.com) — a Cloudflare Quick Tunnel available while the local production server is online. Use the deployment guide below for permanent hosting.
 
 Invariant helps engineering teams answer three questions before a customer finds the answer:
 
@@ -11,6 +13,14 @@ Invariant helps engineering teams answer three questions before a customer finds
 3. **What should the team review or migrate** next?
 
 Instead of a raw text diff, Invariant produces classified contract changes, exact version evidence, affected service dependencies, incidents, and deterministic Markdown migration plans. It can also analyze pushed runtime latency and status-code telemetry to surface traffic degradation.
+
+## Screenshots
+
+| Landing page                                                | Reliability graph                                                                     |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| ![Invariant landing page](./public/screenshots/landing.png) | ![Consumer impact and blast-radius graph](./public/screenshots/reliability-graph.png) |
+
+![Supabase-powered authentication](./public/screenshots/auth.png)
 
 ## Features
 
@@ -23,7 +33,7 @@ Instead of a raw text diff, Invariant produces classified contract changes, exac
 | Runtime reliability       | Ingests status codes and latency in bounded batches, aggregates minute-level metrics, calculates approximate P95 from histograms, and compares the latest hour with the prior 23-hour baseline.                                |
 | Scheduled monitoring      | Uses `pg_cron`, Supabase Vault, and `pg_net` to check configured OpenAPI URLs every five minutes.                                                                                                                              |
 | Incident workflow         | Reuses unresolved incidents across repeated breaking snapshots while attaching the exact contract version to each update.                                                                                                      |
-| AI analyst                | Optional workspace-grounded analysis through the Lovable AI Gateway using registered APIs, recent changes, and open incidents.                                                                                                 |
+| AI analyst                | Optional workspace-grounded analysis through any OpenAI-compatible provider using registered APIs, recent changes, and open incidents.                                                                                         |
 | GitHub documentation PRs  | Optional PAT-based automation that commits `CONTRACT_CHANGES.md` and opens one documentation PR per unresolved incident. Repository owners are allow-listed.                                                                   |
 | Reliability graph         | Force-directed API/service visualization with API-derived health and endpoint-scoped blast-radius highlighting.                                                                                                                |
 
@@ -36,7 +46,7 @@ Invariant is designed to be useful without overstating what it knows:
 - Runtime drift is shown separately from contract drift and **does not automatically open incidents**.
 - Migration plans are generated from recorded evidence and **require human review**.
 - GitHub automation requires a configured PAT and an allowed repository owner.
-- The AI analyst is optional and requires `LOVABLE_API_KEY` plus available gateway credits.
+- The AI analyst is optional and requires `AI_API_KEY` plus an OpenAI-compatible `AI_BASE_URL` and `AI_MODEL`.
 - Billing, commercial quotas, SSO, and organization-wide policy controls are not enabled.
 
 ## Quick start
@@ -75,7 +85,7 @@ Apply migrations in timestamp order. The new migrations add:
 
 After `20261128010000_atomic_spec_persistence.sql` is applied, core contract writes must go through the application's server functions.
 
-In Supabase Auth, configure the deployed application URL and its `/auth` route as allowed redirect URLs.
+In Supabase Auth, configure the deployed application URL and its `/auth` route as allowed redirect URLs. Also allow the `/dashboard` path used by Google OAuth.
 
 ### 3. Start the application
 
@@ -217,10 +227,12 @@ The PAT needs repository contents and pull-request permissions. Repository linki
 Set:
 
 ```dotenv
-LOVABLE_API_KEY=your_gateway_key
+AI_API_KEY=your_provider_key
+AI_BASE_URL=https://api.openai.com/v1
+AI_MODEL=gpt-4o-mini
 ```
 
-The AI adapter uses a 20-second timeout and does not expose raw upstream error bodies.
+The defaults use OpenAI. To use OpenRouter, Groq, Together, or another compatible service, change `AI_BASE_URL` and `AI_MODEL`; the adapter always sends a standard `Authorization: Bearer` header. The AI adapter uses a 20-second timeout and does not expose raw upstream error bodies.
 
 ## Environment variables
 
@@ -236,9 +248,11 @@ The AI adapter uses a 20-second timeout and does not expose raw upstream error b
 | `MONITOR_WEBHOOK_SECRET`        | For monitoring | Shared secret matching the Vault monitor secret                |
 | `GITHUB_TOKEN`                  | For GitHub PRs | Repository-scoped PAT                                          |
 | `GITHUB_ALLOWED_OWNERS`         | For GitHub PRs | Comma-separated owners permitted to use the shared PAT         |
-| `LOVABLE_API_KEY`               | For AI         | Lovable AI Gateway credential                                  |
+| `AI_API_KEY`                    | For AI         | OpenAI-compatible provider credential                          |
+| `AI_BASE_URL`                   | For AI         | Provider base URL; defaults to `https://api.openai.com/v1`     |
+| `AI_MODEL`                      | For AI         | Model name; defaults to `gpt-4o-mini`                          |
 
-Never expose `SUPABASE_SERVICE_ROLE_KEY`, `GITHUB_TOKEN`, `MONITOR_WEBHOOK_SECRET`, or `LOVABLE_API_KEY` through `VITE_*` variables.
+Never expose `SUPABASE_SERVICE_ROLE_KEY`, `GITHUB_TOKEN`, `MONITOR_WEBHOOK_SECRET`, or `AI_API_KEY` through `VITE_*` variables.
 
 ## Architecture
 
@@ -247,7 +261,7 @@ Invariant uses TanStack Start server functions, React 19, TypeScript strict mode
 ```text
 src/
   components/       UI components, dashboard modules, graph, and marketing sections
-  integrations/     Supabase and Lovable integration adapters
+  integrations/     Supabase integration adapters
   lib/              Diffing, persistence, graph, migration, runtime, and security logic
   routes/           File-based pages and public API handlers
   types/            Shared domain types
@@ -308,21 +322,36 @@ The test suite covers semantic diffing, SSRF defenses, canonical fingerprints, m
 
 ## Deployment
 
+Invariant is a standard TanStack Start/Nitro application. Supabase is an independent database and auth provider; no hosted website builder, proprietary auth adapter, or proprietary AI gateway is required.
+
+### Vercel
+
 1. Apply all migrations to the production Supabase project.
-2. Configure the production environment variables.
-3. Configure Supabase Auth redirect URLs for the deployed `/auth` route.
-4. Install and build:
+2. Import this repository into Vercel, or use the Vercel CLI.
+3. Configure the production environment variables. The included `vercel.json` runs `npm run build` and deploys `.vercel/output`.
+4. Add the deployed origin and `/auth` to Supabase Auth's allowed redirect URLs. Google OAuth returns users to `/dashboard`.
+5. Configure Vault secrets if scheduled monitoring is enabled.
+6. Add GitHub and AI credentials only if those integrations are required.
 
-   ```bash
-   npm ci
-   npm run build
-   ```
+For a prebuilt CLI deployment:
 
-5. Deploy the generated `.output` directory to a Nitro/TanStack Start-compatible host.
-6. Configure Vault secrets if scheduled monitoring is enabled.
-7. Add GitHub and AI credentials only if those integrations are required.
+```bash
+npm ci
+vercel build
+vercel deploy --prebuilt --prod
+```
 
-The repository is connected to Lovable; pushes to the connected branch sync back to the Lovable editor. Do not rewrite published Git history.
+### Cloudflare Workers
+
+Build with the Cloudflare Nitro preset, then deploy the generated Wrangler project:
+
+```bash
+npm ci
+NITRO_PRESET=cloudflare-module npm run build
+npx wrangler deploy --cwd .output/server
+```
+
+Configure `SUPABASE_SERVICE_ROLE_KEY` in the host's server-side environment before using privileged mutations or runtime ingestion. A preview deployed without it may display the public experience, but protected server functions will fail closed.
 
 ## Troubleshooting
 
@@ -332,7 +361,7 @@ The repository is connected to Lovable; pushes to the connected branch sync back
 | Runtime requests return `429`         | The API has exceeded the per-minute ingestion limit.                                                        |
 | Samples are reported as duplicates    | Reuse the same `eventId` only when retrying the same event.                                                 |
 | GitHub repository linking is disabled | Set both `GITHUB_TOKEN` and `GITHUB_ALLOWED_OWNERS`, then confirm the owner is allowed.                     |
-| AI analysis is unavailable            | Confirm `LOVABLE_API_KEY`, gateway availability, and remaining credits.                                     |
+| AI analysis is unavailable            | Confirm `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, provider availability, and remaining credits.              |
 | Scheduled monitoring does not run     | Confirm the Vault secret names, HTTPS monitor URL, matching application secret, and `pg_net` delivery logs. |
 | A spec URL is rejected                | Confirm it is public HTTPS on port 443 and does not resolve to a private or reserved address.               |
 
