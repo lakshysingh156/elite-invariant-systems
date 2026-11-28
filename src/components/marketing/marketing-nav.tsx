@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "motion/react";
 import { Menu, X } from "lucide-react";
 import { Wordmark } from "@/components/brand/wordmark";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 
 const links = [
@@ -23,6 +24,15 @@ export function MarketingNav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
   return (
     <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-3">
       <motion.nav
@@ -32,7 +42,7 @@ export function MarketingNav() {
         className={cn(
           "flex w-full max-w-6xl items-center justify-between rounded-full border px-3 py-2 transition-all duration-300 sm:px-4",
           scrolled
-            ? "border-hairline bg-background/70 shadow-[0_8px_40px_-12px_rgba(0,0,0,0.6)] backdrop-blur-xl"
+            ? "border-hairline bg-background/70 shadow-[0_8px_40px_-12px_var(--shadow-nav)] backdrop-blur-xl"
             : "border-transparent bg-transparent",
         )}
       >
@@ -53,6 +63,7 @@ export function MarketingNav() {
         </div>
 
         <div className="flex items-center gap-1.5">
+          <ThemeToggle />
           <Link
             to="/auth"
             className="hidden rounded-full px-3.5 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
@@ -68,7 +79,9 @@ export function MarketingNav() {
           <button
             className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground md:hidden"
             onClick={() => setOpen((v) => !v)}
-            aria-label="Menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="marketing-menu"
           >
             {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -78,6 +91,7 @@ export function MarketingNav() {
       <AnimatePresence>
         {open && (
           <motion.div
+            id="marketing-menu"
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}

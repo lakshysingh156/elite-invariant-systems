@@ -56,7 +56,7 @@ export function ArchitectureSection() {
         <motion.div
           {...inViewProps}
           transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
-          className="overflow-hidden rounded-2xl border border-hairline bg-[#0b0c0e] shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)]"
+          className="overflow-hidden rounded-2xl border border-hairline bg-surface shadow-[0_30px_80px_-40px_var(--shadow-nav)]"
         >
           <div className="flex items-center gap-2 border-b border-hairline px-4 py-3">
             <span className="h-2.5 w-2.5 rounded-full bg-breaking/70" />

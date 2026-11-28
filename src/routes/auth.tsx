@@ -1,8 +1,12 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { motion } from "motion/react";
+import { ArrowRight, FileCheck2, GitCompareArrows, Loader2, Network } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Wordmark } from "@/components/brand/wordmark";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { TopologyField } from "@/components/marketing/topology-field";
+import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/auth")({
@@ -17,6 +21,7 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
+  const reduceMotion = usePrefersReducedMotion();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -79,9 +84,12 @@ function AuthPage() {
   return (
     <div className="grid min-h-screen bg-background lg:grid-cols-[1fr_1.05fr]">
       <div className="flex flex-col px-6 py-8 sm:px-12">
-        <Link to="/" className="w-fit">
-          <Wordmark />
-        </Link>
+        <div className="flex items-center justify-between">
+          <Link to="/" className="w-fit">
+            <Wordmark />
+          </Link>
+          <ThemeToggle />
+        </div>
         <div className="flex flex-1 items-center justify-center">
           <div className="w-full max-w-sm">
             <h1 className="text-2xl font-bold tracking-tight">
@@ -94,6 +102,7 @@ function AuthPage() {
             </p>
 
             <button
+              type="button"
               onClick={google}
               disabled={googleLoading}
               className="mt-7 flex w-full items-center justify-center gap-2.5 rounded-lg border border-hairline bg-secondary px-4 py-2.5 text-sm font-medium transition-colors hover:bg-accent disabled:opacity-70"
@@ -116,7 +125,9 @@ function AuthPage() {
             <form onSubmit={submit} className="space-y-4">
               <Field
                 label="Email"
+                name="email"
                 type="email"
+                autoComplete="email"
                 value={email}
                 onChange={setEmail}
                 placeholder="you@company.com"
@@ -124,7 +135,9 @@ function AuthPage() {
               />
               <Field
                 label="Password"
+                name="password"
                 type="password"
+                autoComplete={isSignup ? "new-password" : "current-password"}
                 value={password}
                 onChange={setPassword}
                 placeholder="••••••••••"
@@ -134,7 +147,9 @@ function AuthPage() {
               {isSignup && (
                 <Field
                   label="Workspace name"
+                  name="organization"
                   type="text"
+                  autoComplete="organization"
                   value={orgName}
                   onChange={setOrgName}
                   placeholder="Acme Inc."
@@ -168,22 +183,62 @@ function AuthPage() {
           </div>
         </div>
       </div>
-      <div className="relative hidden overflow-hidden border-l border-hairline bg-[#0b0c0e] lg:block">
-        <div className="absolute inset-0 grid-backdrop opacity-40" />
+      <div className="relative hidden overflow-hidden border-l border-hairline bg-surface lg:block">
+        <TopologyField className="absolute inset-0 h-full w-full opacity-40 dark:opacity-70" />
+        <div className="absolute inset-0 grid-backdrop opacity-20" />
         <div className="absolute -right-24 top-1/3 h-96 w-96 rounded-full bg-[radial-gradient(circle,var(--brand),transparent_65%)] opacity-[0.1]" />
         <div className="relative flex h-full flex-col justify-between p-12">
-          <div className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+            <span className="h-1.5 w-1.5 rounded-full bg-signal" />
             contract &amp; runtime reliability
           </div>
-          <div className="max-w-md">
-            <p className="text-2xl font-semibold leading-snug tracking-tight">
+
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+            className="max-w-lg"
+          >
+            <div
+              aria-hidden
+              className="overflow-hidden rounded-xl border border-hairline bg-background/80 shadow-[0_20px_60px_-30px_var(--shadow-nav)] backdrop-blur-sm"
+            >
+              <div className="flex items-center justify-between border-b border-hairline px-4 py-3">
+                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                  Impact trace
+                </span>
+                <span className="flex items-center gap-1.5 font-mono text-[10px] text-signal">
+                  <motion.span
+                    className="h-1.5 w-1.5 rounded-full bg-signal"
+                    animate={
+                      reduceMotion ? undefined : { opacity: [1, 0.35, 1], scale: [1, 0.8, 1] }
+                    }
+                    transition={{ duration: 2.4, repeat: Infinity }}
+                  />
+                  LIVE
+                </span>
+              </div>
+              <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-2 p-4">
+                <TraceNode icon={GitCompareArrows} label="Contract drift" detail="POST /orders" />
+                <TraceArrow />
+                <TraceNode icon={Network} label="Consumers" detail="3 exposed" />
+                <TraceArrow />
+                <TraceNode icon={FileCheck2} label="Evidence" detail="Review ready" />
+              </div>
+              <div className="border-t border-hairline bg-surface/70 px-4 py-2.5 font-mono text-[10px] text-muted-foreground">
+                removed field <span className="text-breaking">discount</span>
+                <span className="mx-2 text-muted-foreground/40">→</span>2 required updates
+              </div>
+            </div>
+
+            <p className="mt-8 text-2xl font-semibold leading-snug tracking-tight">
               Know what changed, which consumers are exposed, and what to review next.
             </p>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
               Contract history, runtime signals, dependency impact, and migration evidence in one
               workspace.
             </p>
-          </div>
+          </motion.div>
         </div>
       </div>
     </div>
@@ -192,7 +247,9 @@ function AuthPage() {
 
 function Field({
   label,
+  name,
   type,
+  autoComplete,
   value,
   onChange,
   placeholder,
@@ -200,7 +257,9 @@ function Field({
   minLength,
 }: {
   label: string;
+  name: string;
   type: string;
+  autoComplete: string;
   value: string;
   onChange: (v: string) => void;
   placeholder: string;
@@ -211,7 +270,9 @@ function Field({
     <label className="block">
       <span className="mb-1.5 block text-xs font-medium text-muted-foreground">{label}</span>
       <input
+        name={name}
         type={type}
+        autoComplete={autoComplete}
         value={value}
         required={required}
         minLength={minLength}
@@ -221,6 +282,28 @@ function Field({
       />
     </label>
   );
+}
+
+function TraceNode({
+  icon: Icon,
+  label,
+  detail,
+}: {
+  icon: typeof GitCompareArrows;
+  label: string;
+  detail: string;
+}) {
+  return (
+    <div className="rounded-lg border border-hairline bg-surface p-3">
+      <Icon className="mb-2 h-4 w-4 text-brand" />
+      <div className="text-xs font-medium">{label}</div>
+      <div className="mt-0.5 font-mono text-[9px] text-muted-foreground">{detail}</div>
+    </div>
+  );
+}
+
+function TraceArrow() {
+  return <ArrowRight className="h-3.5 w-3.5 text-muted-foreground/50" />;
 }
 
 function GoogleIcon() {

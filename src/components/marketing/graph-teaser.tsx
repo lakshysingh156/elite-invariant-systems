@@ -46,7 +46,7 @@ export function GraphTeaser() {
           <motion.div
             {...inViewProps}
             transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
-            className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-hairline bg-[#0b0c0e]"
+            className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-hairline bg-surface"
           >
             <div className="absolute inset-0 grid-backdrop opacity-30" />
             <div className="absolute left-4 top-4 z-10 rounded-lg border border-hairline bg-background/70 px-3 py-1.5 font-mono text-[11px] text-signal backdrop-blur">

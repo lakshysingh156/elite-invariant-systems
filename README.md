@@ -16,11 +16,15 @@ Instead of a raw text diff, Invariant produces classified contract changes, exac
 
 ## Screenshots
 
-| Landing page                                                | Reliability graph                                                                     |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| ![Invariant landing page](./public/screenshots/landing.png) | ![Consumer impact and blast-radius graph](./public/screenshots/reliability-graph.png) |
+| Landing — dark                                                           | Landing — light                                                                 | Landing — mobile                                                             |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| ![Invariant landing page in dark mode](./public/screenshots/landing.png) | ![Invariant landing page in light mode](./public/screenshots/landing-light.png) | ![Invariant landing page on mobile](./public/screenshots/landing-mobile.png) |
 
-![Supabase-powered authentication](./public/screenshots/auth.png)
+| Authentication — dark                                                          | Authentication — light                                                                |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| ![Supabase-powered authentication in dark mode](./public/screenshots/auth.png) | ![Supabase-powered authentication in light mode](./public/screenshots/auth-light.png) |
+
+![Consumer impact and blast-radius graph](./public/screenshots/reliability-graph.png)
 
 ## Features
 
@@ -36,6 +40,7 @@ Instead of a raw text diff, Invariant produces classified contract changes, exac
 | AI analyst                | Optional workspace-grounded analysis through any OpenAI-compatible provider using registered APIs, recent changes, and open incidents.                                                                                         |
 | GitHub documentation PRs  | Optional PAT-based automation that commits `CONTRACT_CHANGES.md` and opens one documentation PR per unresolved incident. Repository owners are allow-listed.                                                                   |
 | Reliability graph         | Force-directed API/service visualization with API-derived health and endpoint-scoped blast-radius highlighting.                                                                                                                |
+| Adaptive interface        | Persistent light/dark themes, responsive navigation, product-specific motion, and reduced-motion support across marketing, authentication, and dashboard surfaces.                                                             |
 
 ## Capability boundaries
 

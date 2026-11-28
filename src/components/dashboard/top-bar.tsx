@@ -3,6 +3,7 @@ import { Search, Bell, Building2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { getCurrentWorkspace } from "@/lib/apis.functions";
 import { getDashboardOverview } from "@/lib/dashboard.functions";
 
@@ -49,6 +50,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
       </button>
 
       <div className="ml-auto flex items-center gap-2">
+        <ThemeToggle />
         <div className="hidden items-center gap-3 rounded-md border border-hairline bg-surface/60 px-2.5 py-1 font-mono text-[11px] text-muted-foreground md:flex">
           <span>
             <span className="text-foreground">{avgGenome}</span> avg genome

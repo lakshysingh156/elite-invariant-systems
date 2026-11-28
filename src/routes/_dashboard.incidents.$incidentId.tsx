@@ -432,7 +432,7 @@ function IncidentDetail() {
                 </button>
               </div>
             </div>
-            <pre className="max-h-[60vh] overflow-auto rounded-xl border border-hairline bg-[#0b0c0e] p-5 font-mono text-xs leading-relaxed text-foreground/85">
+            <pre className="max-h-[60vh] overflow-auto rounded-xl border border-hairline bg-surface p-5 font-mono text-xs leading-relaxed text-foreground/85">
               {migrationPlan}
             </pre>
             <button

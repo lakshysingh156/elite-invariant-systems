@@ -1,25 +1,54 @@
 import { Link } from "@tanstack/react-router";
-import { motion } from "motion/react";
+import { motion, type Variants } from "motion/react";
 import { ArrowRight, BookText } from "lucide-react";
 import { Eyebrow } from "./eyebrow";
 import { TopologyField } from "./topology-field";
-import { StatusBadge } from "@/components/ui-kit/status-badge";
 import { fadeUp as fade } from "@/lib/motion";
+import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
+
+const headlineLine: Variants = {
+  hidden: { y: "115%", opacity: 0 },
+  show: (i: number) => ({
+    y: "0%",
+    opacity: 1,
+    transition: { delay: 0.12 + i * 0.11, duration: 0.72, ease: [0.16, 1, 0.3, 1] },
+  }),
+};
+
+const workflow = [
+  { step: "01", title: "Detect", detail: "semantic contract drift" },
+  { step: "02", title: "Trace", detail: "affected consumers" },
+  { step: "03", title: "Review", detail: "migration evidence" },
+];
 
 export function Hero() {
+  const reduceMotion = usePrefersReducedMotion();
+
   return (
     <section className="relative overflow-hidden pt-36 pb-28 sm:pt-44 sm:pb-36">
-      {/* live topology backdrop */}
       <div className="pointer-events-none absolute inset-0">
-        <TopologyField className="h-full w-full opacity-90" />
-        <div className="absolute inset-0 grid-backdrop opacity-30" />
-        {/* signal eclipse glow behind headline */}
-        <div
+        <TopologyField className="h-full w-full opacity-60 dark:opacity-90" />
+        <div className="absolute inset-0 grid-backdrop opacity-20 dark:opacity-30" />
+
+        <motion.div
+          className="absolute left-1/2 top-[38%] h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-brand/15"
+          animate={reduceMotion ? undefined : { rotate: 360 }}
+          transition={{ duration: 80, ease: "linear", repeat: Infinity }}
+        >
+          <span className="absolute left-1/2 top-[-3px] h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-brand shadow-[0_0_16px_var(--brand)]" />
+          <span className="absolute bottom-[12%] right-[12%] h-1 w-1 rounded-full bg-signal shadow-[0_0_12px_var(--signal)]" />
+        </motion.div>
+
+        <motion.div
           className="absolute left-1/2 top-[38%] h-[520px] w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full"
           style={{
             background:
               "radial-gradient(circle, color-mix(in oklab, var(--signal) 14%, transparent), transparent 62%)",
           }}
+          animate={
+            reduceMotion ? undefined : { opacity: [0.45, 0.75, 0.45], scale: [0.96, 1.04, 0.96] }
+          }
+          transition={{ duration: 9, ease: "easeInOut", repeat: Infinity }}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/20 to-background" />
         <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-background to-transparent" />
@@ -31,17 +60,31 @@ export function Hero() {
         </motion.div>
 
         <motion.h1
-          variants={fade}
-          custom={1}
           initial="hidden"
           animate="show"
           className="mt-6 text-balance text-5xl font-bold leading-[0.98] tracking-[-0.035em] text-foreground sm:text-6xl md:text-7xl"
         >
-          Your APIs evolve.
-          <br />
-          <span className="text-foreground-dim">Invariant shows you</span>
-          <br />
-          what could break.
+          <span className="block overflow-hidden pb-1">
+            <motion.span variants={headlineLine} custom={0} className="block">
+              Your APIs evolve.
+            </motion.span>
+          </span>
+          <span className="block overflow-hidden pb-1">
+            <motion.span variants={headlineLine} custom={1} className="block text-foreground-dim">
+              Invariant shows you
+            </motion.span>
+          </span>
+          <span className="relative block overflow-hidden pb-3">
+            <motion.span variants={headlineLine} custom={2} className="block">
+              what could break.
+            </motion.span>
+            <motion.span
+              className="absolute inset-x-0 bottom-0 mx-auto h-px w-2/3 bg-gradient-to-r from-transparent via-brand/70 to-transparent"
+              initial={reduceMotion ? false : { scaleX: 0, opacity: 0 }}
+              animate={{ scaleX: 1, opacity: 1 }}
+              transition={{ delay: 0.72, duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+            />
+          </span>
         </motion.h1>
 
         <motion.p
@@ -83,16 +126,42 @@ export function Hero() {
           custom={4}
           initial="hidden"
           animate="show"
-          className="mt-14 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 font-mono text-xs text-muted-foreground"
+          className="mx-auto mt-12 grid max-w-2xl grid-cols-3 overflow-hidden rounded-2xl border border-hairline bg-surface/50 text-left backdrop-blur-xl"
+          role="list"
+          aria-label="Invariant workflow"
         >
-          <span className="inline-flex items-center gap-2">
-            <StatusBadge status="stable" label="Semantic monitoring" pulse />
-          </span>
-          <span className="hidden h-3 w-px bg-hairline sm:block" />
-          <span>semantic diff, not string diff</span>
-          <span className="hidden h-3 w-px bg-hairline sm:block" />
-          <span>bring your own Supabase</span>
+          {workflow.map((item, i) => (
+            <motion.div
+              key={item.step}
+              variants={fade}
+              custom={4 + i}
+              className="group relative px-3 py-4 transition-colors hover:bg-surface-raised/70 sm:px-5"
+              role="listitem"
+            >
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                <span>{item.step}</span>
+                <span className="h-1 w-1 rounded-full bg-signal live-dot" />
+              </div>
+              <div className="mt-2 text-sm font-semibold text-foreground">{item.title}</div>
+              <div className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+                {item.detail}
+              </div>
+              {i < workflow.length - 1 && (
+                <ArrowRight className="absolute -right-2 top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2 rounded-full bg-background p-0.5 text-muted-foreground" />
+              )}
+            </motion.div>
+          ))}
         </motion.div>
+
+        <motion.p
+          variants={fade}
+          custom={7}
+          initial="hidden"
+          animate="show"
+          className="mt-5 font-mono text-[11px] text-muted-foreground"
+        >
+          Semantic diff, not string diff · Bring your own Supabase
+        </motion.p>
       </div>
     </section>
   );

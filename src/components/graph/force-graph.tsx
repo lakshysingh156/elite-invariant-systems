@@ -28,6 +28,13 @@ const STATUS_COLOR: Record<GraphNode["status"], string> = {
   analyzing: "rgba(200, 140, 245, 1)",
 };
 
+const STATUS_COLOR_LIGHT: Record<GraphNode["status"], string> = {
+  stable: "rgba(22, 163, 74, 1)",
+  drifting: "rgba(217, 119, 6, 1)",
+  breaking: "rgba(220, 38, 38, 1)",
+  analyzing: "rgba(147, 51, 234, 1)",
+};
+
 export function ForceGraph({
   nodes,
   edges,
@@ -126,6 +133,8 @@ export function ForceGraph({
       const st = stateRef.current;
       st.t += 1;
       ctx.clearRect(0, 0, w, h);
+      const light = document.documentElement.classList.contains("light");
+      const statusColors = light ? STATUS_COLOR_LIGHT : STATUS_COLOR;
 
       // edges
       for (const l of st.links) {
@@ -136,7 +145,13 @@ export function ForceGraph({
         const mx = (l.source.x + l.target.x) / 2;
         const my = (l.source.y + l.target.y) / 2 - 12;
         ctx.quadraticCurveTo(mx, my, l.target.x, l.target.y);
-        ctx.strokeStyle = active ? "rgba(120, 220, 170, 0.35)" : "rgba(150, 160, 175, 0.1)";
+        ctx.strokeStyle = active
+          ? light
+            ? "rgba(22, 163, 74, 0.4)"
+            : "rgba(120, 220, 170, 0.35)"
+          : light
+            ? "rgba(15, 23, 42, 0.14)"
+            : "rgba(150, 160, 175, 0.1)";
         ctx.lineWidth = active ? 1.4 : 0.8;
         ctx.stroke();
 
@@ -147,9 +162,9 @@ export function ForceGraph({
           const py = (1 - p) * (1 - p) * l.source.y + 2 * (1 - p) * p * my + p * p * l.target.y;
           ctx.beginPath();
           ctx.arc(px, py, 2.2, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(150, 240, 190, 0.95)";
-          ctx.shadowColor = "rgba(120,220,170,0.9)";
-          ctx.shadowBlur = 8;
+          ctx.fillStyle = light ? "rgba(22, 163, 74, 0.95)" : "rgba(150, 240, 190, 0.95)";
+          ctx.shadowColor = light ? "rgba(22,163,74,0.9)" : "rgba(120,220,170,0.9)";
+          ctx.shadowBlur = light ? 4 : 8;
           ctx.fill();
           ctx.shadowBlur = 0;
         }
@@ -158,7 +173,7 @@ export function ForceGraph({
       // nodes
       for (const n of st.nodes) {
         const dim = hlSet ? !hlSet.has(n.id) : false;
-        const color = STATUS_COLOR[n.status];
+        const color = statusColors[n.status];
         const isSel = selectedId === n.id || st.hover === n.id;
         const r = (n.type === "service" ? 9 : n.type === "external" ? 8 : 7) + (isSel ? 2 : 0);
 
@@ -174,10 +189,10 @@ export function ForceGraph({
 
         ctx.beginPath();
         ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
-        ctx.fillStyle = dim ? "rgba(90,96,108,0.5)" : color;
+        ctx.fillStyle = dim ? (light ? "rgba(100,116,139,0.45)" : "rgba(90,96,108,0.5)") : color;
         if (!dim) {
           ctx.shadowColor = color;
-          ctx.shadowBlur = isSel ? 20 : 10;
+          ctx.shadowBlur = light ? (isSel ? 10 : 4) : isSel ? 20 : 10;
         }
         ctx.fill();
         ctx.shadowBlur = 0;
@@ -185,13 +200,19 @@ export function ForceGraph({
         // inner dot
         ctx.beginPath();
         ctx.arc(n.x, n.y, r * 0.4, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(12,13,15,0.9)";
+        ctx.fillStyle = light ? "rgba(255,255,255,0.92)" : "rgba(12,13,15,0.9)";
         ctx.fill();
 
         // label
         if (!dim && (isSel || n.type === "service" || n.type === "external")) {
           ctx.font = "500 10px ui-monospace, 'JetBrains Mono', monospace";
-          ctx.fillStyle = isSel ? "rgba(245,247,250,0.95)" : "rgba(200,205,215,0.7)";
+          ctx.fillStyle = light
+            ? isSel
+              ? "rgba(15,23,42,0.95)"
+              : "rgba(15,23,42,0.7)"
+            : isSel
+              ? "rgba(245,247,250,0.95)"
+              : "rgba(200,205,215,0.7)";
           ctx.textAlign = "center";
           ctx.fillText(n.label, n.x, n.y + r + 12);
         }

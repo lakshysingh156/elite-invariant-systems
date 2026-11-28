@@ -16,6 +16,13 @@ const TONE_RGB: Record<Tone, string> = {
   analyzing: "200, 140, 245",
 };
 
+const TONE_RGB_LIGHT: Record<Tone, string> = {
+  stable: "22, 163, 74",
+  drift: "217, 119, 6",
+  breaking: "220, 38, 38",
+  analyzing: "147, 51, 234",
+};
+
 interface TNode {
   id: string;
   // normalized position 0..1
@@ -125,6 +132,8 @@ export function TopologyField({ className }: { className?: string }) {
     const draw = () => {
       t += 1;
       ctx.clearRect(0, 0, w, h);
+      const light = document.documentElement.classList.contains("light");
+      const tones = light ? TONE_RGB_LIGHT : TONE_RGB;
 
       // periodic blast-radius pulse from stripe
       if (!reduce && t % 320 === 0) blastT = t;
@@ -145,7 +154,13 @@ export function TopologyField({ className }: { className?: string }) {
         ctx.beginPath();
         ctx.moveTo(px(a), py(a));
         ctx.lineTo(px(b), py(b));
-        ctx.strokeStyle = inBlast ? "rgba(240,120,120,0.18)" : "rgba(150,160,175,0.09)";
+        ctx.strokeStyle = inBlast
+          ? light
+            ? "rgba(220,38,38,0.22)"
+            : "rgba(240,120,120,0.18)"
+          : light
+            ? "rgba(15,23,42,0.14)"
+            : "rgba(150,160,175,0.09)";
         ctx.lineWidth = inBlast ? 1.1 : 0.7;
         ctx.stroke();
       }
@@ -159,7 +174,7 @@ export function TopologyField({ className }: { className?: string }) {
           if (p.t > 1) p.t = 0;
           const x = px(a) + (px(b) - px(a)) * p.t;
           const y = py(a) + (py(b) - py(a)) * p.t;
-          const rgb = TONE_RGB[p.tone];
+          const rgb = tones[p.tone];
           ctx.beginPath();
           ctx.arc(x, y, 1.7, 0, Math.PI * 2);
           ctx.fillStyle = `rgba(${rgb}, 0.9)`;
@@ -186,7 +201,7 @@ export function TopologyField({ className }: { className?: string }) {
       for (const n of nodes) {
         const x = px(n);
         const y = py(n);
-        const rgb = TONE_RGB[n.tone];
+        const rgb = tones[n.tone];
         const pulse = reduce ? 1 : 0.85 + Math.sin(t * 0.05 + n.phase) * 0.15;
 
         // halo for non-stable
@@ -210,13 +225,13 @@ export function TopologyField({ className }: { className?: string }) {
         // core
         ctx.beginPath();
         ctx.arc(x, y, n.r * 0.42, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(14,15,17,0.9)";
+        ctx.fillStyle = light ? "rgba(255,255,255,0.92)" : "rgba(14,15,17,0.9)";
         ctx.fill();
 
         // label — suppressed in the central text column so the headline stays clean
         if (n.nx < 0.3 || n.nx > 0.72) {
           ctx.font = "500 9.5px ui-monospace, 'JetBrains Mono', monospace";
-          ctx.fillStyle = `rgba(200,205,215,0.5)`;
+          ctx.fillStyle = light ? "rgba(15,23,42,0.55)" : "rgba(200,205,215,0.5)";
           ctx.textAlign = "center";
           ctx.fillText(n.label, x, y + n.r + 13);
         }

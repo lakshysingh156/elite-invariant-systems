@@ -435,7 +435,7 @@ function ApiDetail() {
                   <div className="mb-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                     Example batch
                   </div>
-                  <pre className="overflow-auto rounded-lg bg-[#0b0c0e] p-3 font-mono text-[11px] leading-relaxed text-foreground/80">
+                  <pre className="overflow-auto rounded-lg bg-surface p-3 font-mono text-[11px] leading-relaxed text-foreground/80">
                     {runtimeExample}
                   </pre>
                   <p className="mt-1 text-[11px] text-muted-foreground">

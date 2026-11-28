@@ -163,7 +163,7 @@ function Contract() {
                                     <div className="mb-1.5 font-mono text-[11px] uppercase tracking-wider text-breaking/80">
                                       Before
                                     </div>
-                                    <pre className="overflow-x-auto rounded-lg border border-hairline bg-[#0b0c0e] p-3 font-mono text-xs text-foreground/80">
+                                    <pre className="overflow-x-auto rounded-lg border border-hairline bg-surface p-3 font-mono text-xs text-foreground/80">
                                       {c.before_snippet ?? "—"}
                                     </pre>
                                   </div>
@@ -171,7 +171,7 @@ function Contract() {
                                     <div className="mb-1.5 font-mono text-[11px] uppercase tracking-wider text-stable/80">
                                       After
                                     </div>
-                                    <pre className="overflow-x-auto rounded-lg border border-hairline bg-[#0b0c0e] p-3 font-mono text-xs text-foreground/80">
+                                    <pre className="overflow-x-auto rounded-lg border border-hairline bg-surface p-3 font-mono text-xs text-foreground/80">
                                       {c.after_snippet ?? "—"}
                                     </pre>
                                   </div>
