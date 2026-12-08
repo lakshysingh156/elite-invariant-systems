@@ -2,8 +2,10 @@ import { motion } from "motion/react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { inViewProps, EASE } from "@/lib/motion";
+import { isDemoSite } from "@/lib/demo-mode";
 
 export function CtaSection() {
+  const demo = isDemoSite();
   return (
     <section className="relative py-24 sm:py-32">
       <div className="mx-auto max-w-4xl px-6">
@@ -24,18 +26,29 @@ export function CtaSection() {
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link
-                to="/auth"
+                to={demo ? "/dashboard" : "/auth"}
                 className="group inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-medium text-brand-foreground transition-transform hover:scale-[1.03] active:scale-95 brand-glow"
               >
-                Get started free
+                {demo ? "Open the live demo" : "Get started free"}
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
-              <Link
-                to="/dashboard"
-                className="inline-flex items-center rounded-full border border-hairline bg-background/40 px-5 py-2.5 text-sm font-medium text-foreground backdrop-blur transition-colors hover:bg-secondary"
-              >
-                Open dashboard
-              </Link>
+              {demo ? (
+                <a
+                  href="https://github.com/lakshysingh156/elite-invariant-systems"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center rounded-full border border-hairline bg-background/40 px-5 py-2.5 text-sm font-medium text-foreground backdrop-blur transition-colors hover:bg-secondary"
+                >
+                  View source
+                </a>
+              ) : (
+                <Link
+                  to="/dashboard"
+                  className="inline-flex items-center rounded-full border border-hairline bg-background/40 px-5 py-2.5 text-sm font-medium text-foreground backdrop-blur transition-colors hover:bg-secondary"
+                >
+                  Open dashboard
+                </Link>
+              )}
             </div>
           </div>
         </motion.div>

@@ -3,8 +3,11 @@
 **API contract intelligence, consumer impact, and runtime reliability in one workspace.**
 
 [![Quality checks](https://github.com/lakshysingh156/elite-invariant-systems/actions/workflows/test.yml/badge.svg)](https://github.com/lakshysingh156/elite-invariant-systems/actions/workflows/test.yml)
+[![Live demo](https://img.shields.io/badge/live_demo-open_workspace-2ea44f)](https://invariant-reliability-qx5bevynqnj.qoder.website)
 
-**Temporary live preview:** [Open Invariant](https://harper-zus-susan-geographical.trycloudflare.com) — a Cloudflare Quick Tunnel available while the local production server is online. Use the deployment guide below for permanent hosting.
+**[Open the live demo →](https://invariant-reliability-qx5bevynqnj.qoder.website)**
+
+The hosted demo is a complete, backend-free workspace running entirely in your browser. Register an API, upload an OpenAPI contract, inspect a real semantic diff, trace consumer impact, work an incident, and ask the reliability copilot — no account required.
 
 Invariant helps engineering teams answer three questions before a customer finds the answer:
 
@@ -13,6 +16,19 @@ Invariant helps engineering teams answer three questions before a customer finds
 3. **What should the team review or migrate** next?
 
 Instead of a raw text diff, Invariant produces classified contract changes, exact version evidence, affected service dependencies, incidents, and deterministic Markdown migration plans. It can also analyze pushed runtime latency and status-code telemetry to surface traffic degradation.
+
+## Try the live demo
+
+| Tour stop             | What to try                                                                           |
+| --------------------- | ------------------------------------------------------------------------------------- |
+| **Dashboard**         | Fleet health, recent breaking changes, and open incidents at a glance.                |
+| **APIs → Orders**     | Upload a new spec version and watch the semantic diff classify every change.          |
+| **Contract**          | Compare two versions side by side with request/response direction and evidence paths. |
+| **Reliability graph** | Trace the consumers exposed by a breaking change and inspect blast radius.            |
+| **Incidents**         | Open `INV-231`, move its status, and review the generated migration plan.             |
+| **Copilot**           | Ask “Explain incident INV-231” and get an answer grounded in the demo workspace.      |
+
+Demo data lives in memory. **Reset demo** in the top strip restores the sample workspace at any time.
 
 ## Screenshots
 
@@ -40,6 +56,7 @@ Instead of a raw text diff, Invariant produces classified contract changes, exac
 | AI analyst                | Optional workspace-grounded analysis through any OpenAI-compatible provider using registered APIs, recent changes, and open incidents.                                                                                         |
 | GitHub documentation PRs  | Optional PAT-based automation that commits `CONTRACT_CHANGES.md` and opens one documentation PR per unresolved incident. Repository owners are allow-listed.                                                                   |
 | Reliability graph         | Force-directed API/service visualization with API-derived health and endpoint-scoped blast-radius highlighting.                                                                                                                |
+| Hosted interactive demo   | Compiles the full product against an in-memory fixture store for a static, backend-free deployment with the same UI and workflows.                                                                                             |
 | Adaptive interface        | Persistent light/dark themes, responsive navigation, product-specific motion, and reduced-motion support across marketing, authentication, and dashboard surfaces.                                                             |
 
 ## Capability boundaries
@@ -63,7 +80,18 @@ Invariant is designed to be useful without overstating what it knows:
 - A Supabase project with Auth enabled
 - Supabase CLI when applying migrations to a local or linked project
 
-### 1. Install and configure
+### Try the demo locally (no backend)
+
+```bash
+npm ci
+npm run build:demo
+```
+
+`build:demo` compiles the app against the in-memory demo store and writes a static SPA to `dist/client`, including `index.html`. Serve that directory with an SPA fallback so deep links such as `/dashboard` and `/incidents/:id` resolve to the shell. The demo build does not read `VITE_SUPABASE_*` variables and has no server runtime.
+
+### Run the full product
+
+#### Install and configure
 
 ```bash
 cp .env.example .env
@@ -74,7 +102,7 @@ On Windows PowerShell, use `Copy-Item .env.example .env`.
 
 Fill in the Supabase values in `.env`. Only publishable/anon keys belong in `VITE_*` variables; the service role key is server-only.
 
-### 2. Apply the database migrations
+#### Apply the database migrations
 
 ```bash
 supabase link --project-ref your-project-ref
@@ -92,7 +120,7 @@ After `20261128010000_atomic_spec_persistence.sql` is applied, core contract wri
 
 In Supabase Auth, configure the deployed application URL and its `/auth` route as allowed redirect URLs. Also allow the `/dashboard` path used by Google OAuth.
 
-### 3. Start the application
+#### Start the application
 
 ```bash
 npm run dev
@@ -268,12 +296,16 @@ src/
   components/       UI components, dashboard modules, graph, and marketing sections
   integrations/     Supabase integration adapters
   lib/              Diffing, persistence, graph, migration, runtime, and security logic
+    demo/           In-memory fixture store and server-function adapter for the static demo
   routes/           File-based pages and public API handlers
   types/            Shared domain types
 supabase/
   migrations/       Database schema, RPCs, policies, and scheduled jobs
 tests/              Unit and regression tests
+scripts/            Build helpers for the static demo deployment
 ```
+
+The same pages drive both deployments. `useDemoServerFn` resolves to the real TanStack Start server function in the full product and to the in-memory implementation from `src/lib/demo/store.ts` when `VITE_DEMO_SITE` is compiled in. That keeps the hosted demo and the self-hosted product on one UI codebase.
 
 Key implementation entry points:
 
@@ -289,6 +321,9 @@ Key implementation entry points:
 | GitHub PR automation             | `src/lib/github-pr.server.ts`                                    |
 | Migration-plan generator         | `src/lib/migration-plan.ts`                                      |
 | AI gateway adapter               | `src/lib/ai-gateway.server.ts`                                   |
+| Demo fixture store               | `src/lib/demo/store.ts`                                          |
+| Demo server-function adapter     | `src/lib/demo/use-demo-server-fn.ts`                             |
+| Static demo build profile        | `vite.demo.config.ts`                                            |
 
 `package-lock.json` is the canonical lockfile used by CI.
 
@@ -320,6 +355,7 @@ npm run lint
 npm run typecheck
 npm test
 npm run build
+npm run build:demo
 npm audit --omit=dev --audit-level=high
 ```
 
@@ -328,6 +364,22 @@ The test suite covers semantic diffing, SSRF defenses, canonical fingerprints, m
 ## Deployment
 
 Invariant is a standard TanStack Start/Nitro application. Supabase is an independent database and auth provider; no hosted website builder, proprietary auth adapter, or proprietary AI gateway is required.
+
+### Static demo build
+
+The public demo is a separate, backend-free target:
+
+```bash
+npm ci
+npm run build:demo
+```
+
+Output is `dist/client` with an `index.html` SPA shell. Deploy it to any static host that supports an `index.html` fallback for unknown paths. The demo build:
+
+- Replaces every server function with the in-memory store in `src/lib/demo/`
+- Skips authentication and routes `/auth` to the workspace
+- Blocks `VITE_*` environment inlining (`envPrefix: "DEMO_"`), so no Supabase configuration ships with the demo
+- Runs the real semantic diff engine, so uploaded specs are genuinely compared and classified
 
 ### Vercel
 

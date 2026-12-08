@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
+import { useDemoServerFn } from "@/lib/demo/use-demo-server-fn";
 import { Boxes, Upload, Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader, PageBody } from "@/components/dashboard/page-shell";
@@ -43,9 +43,9 @@ type ApiRow = {
 function ApiInventory() {
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const listFn = useServerFn(listApis);
-  const createFn = useServerFn(createApi);
-  const uploadFn = useServerFn(submitSpecVersion);
+  const listFn = useDemoServerFn(listApis);
+  const createFn = useDemoServerFn(createApi);
+  const uploadFn = useDemoServerFn(submitSpecVersion);
 
   const { data: apis = [], isLoading } = useQuery({
     queryKey: ["apis"],

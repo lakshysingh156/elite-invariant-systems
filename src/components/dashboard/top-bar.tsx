@@ -1,15 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { Search, Bell, Building2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
+import { useDemoServerFn } from "@/lib/demo/use-demo-server-fn";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { getCurrentWorkspace } from "@/lib/apis.functions";
 import { getDashboardOverview } from "@/lib/dashboard.functions";
 
 export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
-  const workspaceFn = useServerFn(getCurrentWorkspace);
-  const dashboardFn = useServerFn(getDashboardOverview);
+  const workspaceFn = useDemoServerFn(getCurrentWorkspace);
+  const dashboardFn = useDemoServerFn(getDashboardOverview);
   const { data: workspace } = useQuery({
     queryKey: ["current-workspace"],
     queryFn: () => workspaceFn(),
@@ -20,6 +20,13 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
   });
 
   const workspaceName = workspace?.name ?? "Workspace";
+  const workspaceInitials =
+    workspaceName
+      .split(/\s+/)
+      .map((part) => part[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase() || "W";
   const activeIncidents = dashboard?.stats.openIncidents ?? 0;
   const apiCount = dashboard?.stats.apiCount ?? 0;
   const avgGenome = dashboard?.stats.avgGenome ?? 0;
@@ -88,7 +95,7 @@ export function TopBar({ onOpenPalette }: { onOpenPalette: () => void }) {
           className="grid h-7 w-7 place-items-center rounded-full bg-brand/15 font-mono text-[10px] font-semibold text-brand ring-1 ring-inset ring-brand/30"
           title={workspaceName}
         >
-          {workspaceName.slice(0, 2).toUpperCase()}
+          {workspaceInitials}
         </Link>
       </div>
     </header>

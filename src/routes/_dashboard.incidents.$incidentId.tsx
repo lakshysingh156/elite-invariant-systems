@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState, type ReactNode } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
+import { useDemoServerFn } from "@/lib/demo/use-demo-server-fn";
 import {
   ArrowLeft,
   Sparkles,
@@ -59,8 +59,8 @@ function IncidentDetail() {
   const params = Route.useParams();
   const qc = useQueryClient();
   const [tab, setTab] = useState<(typeof tabs)[number]["id"]>("overview");
-  const getFn = useServerFn(getIncidentDetail);
-  const updateFn = useServerFn(updateIncidentStatus);
+  const getFn = useDemoServerFn(getIncidentDetail);
+  const updateFn = useDemoServerFn(updateIncidentStatus);
 
   const { data, isLoading } = useQuery({
     queryKey: ["incident", params.incidentId],

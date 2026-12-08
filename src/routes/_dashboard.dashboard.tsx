@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
+import { useDemoServerFn } from "@/lib/demo/use-demo-server-fn";
 import { Sparkles, Loader2, AlertOctagon, Radio, Plus, Boxes, Activity } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader, PageBody, Panel } from "@/components/dashboard/page-shell";
@@ -32,8 +32,8 @@ const changeChip: Record<string, string> = {
 function Overview() {
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const overviewFn = useServerFn(getDashboardOverview);
-  const seedFn = useServerFn(seedDemoWorkspace);
+  const overviewFn = useDemoServerFn(getDashboardOverview);
+  const seedFn = useDemoServerFn(seedDemoWorkspace);
 
   const { data, isLoading } = useQuery({
     queryKey: ["dashboard-overview"],

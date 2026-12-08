@@ -28,7 +28,7 @@ import {
 import { Wordmark } from "@/components/brand/wordmark";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
+import { useDemoServerFn } from "@/lib/demo/use-demo-server-fn";
 import { getWorkspaceSettings } from "@/lib/workspace.functions";
 
 const groups = [
@@ -65,7 +65,7 @@ export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const settingsFn = useServerFn(getWorkspaceSettings);
+  const settingsFn = useDemoServerFn(getWorkspaceSettings);
   const { data: settings } = useQuery({
     queryKey: ["workspace-settings"],
     queryFn: () => settingsFn(),

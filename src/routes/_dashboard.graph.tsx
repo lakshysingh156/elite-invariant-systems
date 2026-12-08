@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
+import { useDemoServerFn } from "@/lib/demo/use-demo-server-fn";
 import { motion, AnimatePresence } from "motion/react";
 import { Zap, X, Crosshair, Loader2, Boxes, Plus, Trash2, Pencil } from "lucide-react";
 import { toast } from "sonner";
@@ -46,11 +46,11 @@ function GraphPage() {
   const [editingId, setEditingId] = useState<string | undefined>();
   const [form, setForm] = useState(EMPTY_FORM);
   const qc = useQueryClient();
-  const graphFn = useServerFn(getReliabilityGraph);
-  const apisFn = useServerFn(listApis);
-  const dependenciesFn = useServerFn(listDependencies);
-  const upsertFn = useServerFn(upsertDependency);
-  const deleteFn = useServerFn(deleteDependency);
+  const graphFn = useDemoServerFn(getReliabilityGraph);
+  const apisFn = useDemoServerFn(listApis);
+  const dependenciesFn = useDemoServerFn(listDependencies);
+  const upsertFn = useDemoServerFn(upsertDependency);
+  const deleteFn = useDemoServerFn(deleteDependency);
 
   const { data, isLoading } = useQuery({
     queryKey: ["reliability-graph"],

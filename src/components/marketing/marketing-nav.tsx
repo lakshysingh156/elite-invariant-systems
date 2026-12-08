@@ -5,6 +5,7 @@ import { Menu, X } from "lucide-react";
 import { Wordmark } from "@/components/brand/wordmark";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
+import { isDemoSite } from "@/lib/demo-mode";
 
 const links = [
   { label: "Features", href: "#features" },
@@ -16,6 +17,7 @@ const links = [
 export function MarketingNav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const demo = isDemoSite();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -64,17 +66,19 @@ export function MarketingNav() {
 
         <div className="flex items-center gap-1.5">
           <ThemeToggle />
+          {!demo && (
+            <Link
+              to="/auth"
+              className="hidden rounded-full px-3.5 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
+            >
+              Sign in
+            </Link>
+          )}
           <Link
-            to="/auth"
-            className="hidden rounded-full px-3.5 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground sm:inline-flex"
-          >
-            Sign in
-          </Link>
-          <Link
-            to="/auth"
+            to={demo ? "/dashboard" : "/auth"}
             className="inline-flex items-center rounded-full bg-foreground px-4 py-1.5 text-sm font-medium text-background transition-transform hover:scale-[1.03] active:scale-95"
           >
-            Get started
+            {demo ? "Live demo" : "Get started"}
           </Link>
           <button
             className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground md:hidden"

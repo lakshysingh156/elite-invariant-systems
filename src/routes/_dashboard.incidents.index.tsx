@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
+import { useDemoServerFn } from "@/lib/demo/use-demo-server-fn";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { PageHeader, PageBody, EmptyState } from "@/components/dashboard/page-shell";
 import { IncidentStatusBadge } from "@/components/ui-kit/status-badge";
@@ -26,7 +26,7 @@ const filters = ["all", "open", "resolved"] as const;
 function IncidentCenter() {
   const navigate = useNavigate();
   const [filter, setFilter] = useState<(typeof filters)[number]>("all");
-  const listFn = useServerFn(listIncidents);
+  const listFn = useDemoServerFn(listIncidents);
   const { data: incidents = [], isLoading } = useQuery({
     queryKey: ["incidents"],
     queryFn: () => listFn(),

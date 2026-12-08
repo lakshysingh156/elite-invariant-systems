@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
+import { useDemoServerFn } from "@/lib/demo/use-demo-server-fn";
 import { Loader2, Activity } from "lucide-react";
 import { PageHeader, PageBody, Panel, EmptyState } from "@/components/dashboard/page-shell";
 import { getDashboardOverview } from "@/lib/dashboard.functions";
@@ -20,12 +20,12 @@ const sevChip: Record<string, string> = {
 };
 
 function Drift() {
-  const overviewFn = useServerFn(getDashboardOverview);
+  const overviewFn = useDemoServerFn(getDashboardOverview);
   const { data, isLoading } = useQuery({
     queryKey: ["dashboard-overview"],
     queryFn: () => overviewFn(),
   });
-  const runtimeFn = useServerFn(getRuntimeDriftOverview);
+  const runtimeFn = useDemoServerFn(getRuntimeDriftOverview);
   const { data: runtimeData } = useQuery({
     queryKey: ["runtime-drift-overview"],
     queryFn: () => runtimeFn(),

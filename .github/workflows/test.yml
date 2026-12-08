@@ -35,5 +35,8 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Build static demo
+        run: npm run build:demo
+
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high

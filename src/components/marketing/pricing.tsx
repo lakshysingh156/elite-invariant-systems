@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Eyebrow } from "./eyebrow";
 import { EASE } from "@/lib/motion";
+import { isDemoSite } from "@/lib/demo-mode";
 
 const included = [
   "Semantic OpenAPI versioning and contract history",
@@ -14,6 +15,7 @@ const included = [
 ];
 
 export function Pricing() {
+  const demo = isDemoSite();
   return (
     <section id="pricing" className="relative py-24 sm:py-32">
       <div className="mx-auto max-w-3xl px-6">
@@ -54,13 +56,15 @@ export function Pricing() {
             ))}
           </ul>
           <Link
-            to="/auth"
+            to={demo ? "/dashboard" : "/auth"}
             className="mt-7 inline-flex w-full items-center justify-center rounded-full bg-brand px-4 py-2.5 text-sm font-medium text-brand-foreground brand-glow transition-transform hover:scale-[1.01]"
           >
-            Start a preview workspace
+            {demo ? "Open the demo workspace" : "Start a preview workspace"}
           </Link>
           <p className="mt-3 text-center text-[11px] text-muted-foreground">
-            Bring your own Supabase project and optional integration credentials.
+            {demo
+              ? "The hosted demo runs entirely in your browser with sample data."
+              : "Bring your own Supabase project and optional integration credentials."}
           </p>
         </motion.div>
       </div>

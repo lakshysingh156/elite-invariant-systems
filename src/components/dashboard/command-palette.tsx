@@ -23,7 +23,7 @@ import {
   Search,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
+import { useDemoServerFn } from "@/lib/demo/use-demo-server-fn";
 import { listApis } from "@/lib/apis.functions";
 import { listIncidents } from "@/lib/incidents.functions";
 
@@ -63,8 +63,8 @@ export function CommandPalette({
   setOpen: (v: boolean) => void;
 }) {
   const navigate = useNavigate();
-  const apisFn = useServerFn(listApis);
-  const incidentsFn = useServerFn(listIncidents);
+  const apisFn = useDemoServerFn(listApis);
+  const incidentsFn = useDemoServerFn(listIncidents);
 
   const { data: apis = [] } = useQuery({
     queryKey: ["palette-apis"],

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
+import { useDemoServerFn } from "@/lib/demo/use-demo-server-fn";
 import { GitCompareArrows, ChevronDown, Loader2 } from "lucide-react";
 import { PageHeader, PageBody, Panel } from "@/components/dashboard/page-shell";
 import { SeverityPill } from "@/components/ui-kit/status-badge";
@@ -35,7 +35,7 @@ function Contract() {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [filter, setFilter] = useState<Severity | "all">("all");
 
-  const fn = useServerFn(getContractIntelligence);
+  const fn = useDemoServerFn(getContractIntelligence);
   const { data, isLoading } = useQuery({
     queryKey: ["contract-intelligence", apiId ?? "first"],
     queryFn: () => fn({ data: apiId ? { apiId } : {} }),

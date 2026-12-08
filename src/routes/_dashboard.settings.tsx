@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
+import { useDemoServerFn } from "@/lib/demo/use-demo-server-fn";
 import { Loader2, ShieldAlert, Check } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader, PageBody, Panel } from "@/components/dashboard/page-shell";
 import { getWorkspaceSettings, renameWorkspace } from "@/lib/workspace.functions";
 import { supabase } from "@/integrations/supabase/client";
+import { isDemoSite } from "@/lib/demo-mode";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_dashboard/settings")({
@@ -28,8 +29,8 @@ type Tab = (typeof tabs)[number];
 function Settings() {
   const [tab, setTab] = useState<Tab>("Workspace");
   const qc = useQueryClient();
-  const fn = useServerFn(getWorkspaceSettings);
-  const renameFn = useServerFn(renameWorkspace);
+  const fn = useDemoServerFn(getWorkspaceSettings);
+  const renameFn = useDemoServerFn(renameWorkspace);
 
   const { data, isLoading } = useQuery({
     queryKey: ["workspace-settings"],
@@ -64,15 +65,26 @@ function Settings() {
         title="Settings"
         description="Manage your organization and workspace."
         actions={
-          <button
-            onClick={async () => {
-              await supabase.auth.signOut();
-              window.location.href = "/";
-            }}
-            className="rounded-lg border border-hairline bg-surface px-3 py-2 text-xs hover:bg-surface-raised"
-          >
-            Sign out
-          </button>
+          isDemoSite() ? (
+            <button
+              onClick={() => {
+                window.location.href = "/";
+              }}
+              className="rounded-lg border border-hairline bg-surface px-3 py-2 text-xs hover:bg-surface-raised"
+            >
+              Exit demo
+            </button>
+          ) : (
+            <button
+              onClick={async () => {
+                await supabase.auth.signOut();
+                window.location.href = "/";
+              }}
+              className="rounded-lg border border-hairline bg-surface px-3 py-2 text-xs hover:bg-surface-raised"
+            >
+              Sign out
+            </button>
+          )
         }
       />
       <PageBody className="space-y-6">

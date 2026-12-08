@@ -4,6 +4,7 @@ import { ArrowRight, BookText } from "lucide-react";
 import { Eyebrow } from "./eyebrow";
 import { TopologyField } from "./topology-field";
 import { fadeUp as fade } from "@/lib/motion";
+import { isDemoSite } from "@/lib/demo-mode";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 
 const headlineLine: Variants = {
@@ -23,6 +24,7 @@ const workflow = [
 
 export function Hero() {
   const reduceMotion = usePrefersReducedMotion();
+  const demo = isDemoSite();
 
   return (
     <section className="relative overflow-hidden pt-36 pb-28 sm:pt-44 sm:pb-36">
@@ -106,19 +108,29 @@ export function Hero() {
           className="mt-9 flex flex-wrap items-center justify-center gap-3"
         >
           <Link
-            to="/auth"
+            to={demo ? "/dashboard" : "/auth"}
             className="group inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground transition-transform hover:scale-[1.03] active:scale-95 brand-glow"
           >
-            Get started
+            {demo ? "Explore the live demo" : "Get started"}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
-          <Link
-            to="/dashboard"
-            className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface/60 px-5 py-2.5 text-sm font-medium text-foreground backdrop-blur transition-colors hover:bg-surface"
-          >
-            <BookText className="h-4 w-4" />
-            Open dashboard
-          </Link>
+          {demo ? (
+            <a
+              href="#how"
+              className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface/60 px-5 py-2.5 text-sm font-medium text-foreground backdrop-blur transition-colors hover:bg-surface"
+            >
+              <BookText className="h-4 w-4" />
+              See how it works
+            </a>
+          ) : (
+            <Link
+              to="/dashboard"
+              className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface/60 px-5 py-2.5 text-sm font-medium text-foreground backdrop-blur transition-colors hover:bg-surface"
+            >
+              <BookText className="h-4 w-4" />
+              Open dashboard
+            </Link>
+          )}
         </motion.div>
 
         <motion.div

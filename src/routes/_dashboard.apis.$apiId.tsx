@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
+import { useDemoServerFn } from "@/lib/demo/use-demo-server-fn";
 import { AlertTriangle, ArrowLeft, Loader2, Upload, KeyRound, Radio, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader, PageBody, Panel } from "@/components/dashboard/page-shell";
@@ -49,25 +49,25 @@ const methodColor: Record<string, string> = {
 
 function ApiDetail() {
   const { apiId } = Route.useParams();
-  const detailFn = useServerFn(getApiDetail);
+  const detailFn = useDemoServerFn(getApiDetail);
   const { data, isLoading } = useQuery({
     queryKey: ["api-detail", apiId],
     queryFn: () => detailFn({ data: { apiId } }),
   });
   const [tab, setTab] = useState<Tab>("Endpoints");
   const qc = useQueryClient();
-  const submitFn = useServerFn(submitSpecVersion);
+  const submitFn = useDemoServerFn(submitSpecVersion);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [specText, setSpecText] = useState("");
   const [versionLabel, setVersionLabel] = useState("");
   const [specUrl, setSpecUrl] = useState<string | null>(null);
   const [githubRepo, setGithubRepo] = useState<string | null>(null);
   const [runtimeToken, setRuntimeToken] = useState<string | null>(null);
-  const settingsFn = useServerFn(updateApiSettings);
-  const runtimeSummaryFn = useServerFn(getRuntimeSummary);
-  const issueTokenFn = useServerFn(issueRuntimeToken);
-  const revokeTokenFn = useServerFn(revokeRuntimeToken);
-  const ingestionFn = useServerFn(setRuntimeIngestion);
+  const settingsFn = useDemoServerFn(updateApiSettings);
+  const runtimeSummaryFn = useDemoServerFn(getRuntimeSummary);
+  const issueTokenFn = useDemoServerFn(issueRuntimeToken);
+  const revokeTokenFn = useDemoServerFn(revokeRuntimeToken);
+  const ingestionFn = useDemoServerFn(setRuntimeIngestion);
   const { data: runtime, isLoading: runtimeLoading } = useQuery({
     queryKey: ["runtime-summary", apiId],
     queryFn: () => runtimeSummaryFn({ data: { apiId } }),

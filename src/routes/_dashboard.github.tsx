@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
+import { useDemoServerFn } from "@/lib/demo/use-demo-server-fn";
 import { Github, Check, GitPullRequest, ShieldCheck, ExternalLink, Loader2 } from "lucide-react";
 import { PageHeader, PageBody, Panel } from "@/components/dashboard/page-shell";
 import { SeverityPill } from "@/components/ui-kit/status-badge";
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_dashboard/github")({
 });
 
 function GithubPage() {
-  const overviewFn = useServerFn(getGithubOverview);
+  const overviewFn = useDemoServerFn(getGithubOverview);
   const { data, isLoading } = useQuery({
     queryKey: ["github-overview"],
     queryFn: () => overviewFn(),

@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Wordmark } from "@/components/brand/wordmark";
+import { isDemoSite } from "@/lib/demo-mode";
 
 const productLinks = [
   { label: "Features", href: "#features" },
@@ -56,9 +57,15 @@ export function MarketingFooter() {
               </a>
             </li>
             <li>
-              <Link to="/auth" className="transition-colors hover:text-foreground">
-                Sign in
-              </Link>
+              {isDemoSite() ? (
+                <Link to="/dashboard" className="transition-colors hover:text-foreground">
+                  Live demo
+                </Link>
+              ) : (
+                <Link to="/auth" className="transition-colors hover:text-foreground">
+                  Sign in
+                </Link>
+              )}
             </li>
             <li>
               <Link to="/dashboard" className="transition-colors hover:text-foreground">

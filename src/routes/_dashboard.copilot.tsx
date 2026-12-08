@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState, useEffect, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
+import { useDemoServerFn } from "@/lib/demo/use-demo-server-fn";
 import { motion } from "motion/react";
 import { Sparkles, Send, FileText, Loader2, Radio, Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -53,9 +53,9 @@ const citationTone: Record<string, string> = {
 function Copilot() {
   const threadId = useThreadId();
   const qc = useQueryClient();
-  const listFn = useServerFn(listCopilotThread);
-  const askFn = useServerFn(askCopilot);
-  const overviewFn = useServerFn(getDashboardOverview);
+  const listFn = useDemoServerFn(listCopilotThread);
+  const askFn = useDemoServerFn(askCopilot);
+  const overviewFn = useDemoServerFn(getDashboardOverview);
 
   const { data: turns = [], isLoading } = useQuery({
     queryKey: ["copilot", threadId],

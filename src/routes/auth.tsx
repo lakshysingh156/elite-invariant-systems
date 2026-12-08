@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowRight, FileCheck2, GitCompareArrows, Loader2, Network } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { isDemoSite } from "@/lib/demo-mode";
 import { Wordmark } from "@/components/brand/wordmark";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { TopologyField } from "@/components/marketing/topology-field";
@@ -28,8 +29,13 @@ function AuthPage() {
   const [orgName, setOrgName] = useState("");
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const demo = isDemoSite();
 
   useEffect(() => {
+    if (demo) {
+      navigate({ to: "/dashboard", replace: true });
+      return;
+    }
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) navigate({ to: "/dashboard" });
     });
@@ -37,7 +43,17 @@ function AuthPage() {
       if (session) navigate({ to: "/dashboard" });
     });
     return () => sub.subscription.unsubscribe();
-  }, [navigate]);
+  }, [navigate, demo]);
+
+  if (demo) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-background">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" /> Opening the demo workspace…
+        </div>
+      </div>
+    );
+  }
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
