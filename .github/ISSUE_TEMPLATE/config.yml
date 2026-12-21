@@ -4,5 +4,5 @@ contact_links:
     url: https://github.com/lakshysingh156/elite-invariant-systems/security/advisories/new
     about: Report vulnerabilities privately. Do not open a public issue.
   - name: Live demo
-    url: https://invariant-reliability-qx5bevynqnj.qoder.website
+    url: https://invariant-ebon.vercel.app
     about: Explore the product without configuring a backend.

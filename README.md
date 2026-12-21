@@ -3,9 +3,9 @@
 **API contract intelligence, consumer impact, and runtime reliability in one workspace.**
 
 [![Quality checks](https://github.com/lakshysingh156/elite-invariant-systems/actions/workflows/test.yml/badge.svg)](https://github.com/lakshysingh156/elite-invariant-systems/actions/workflows/test.yml)
-[![Live demo](https://img.shields.io/badge/live_demo-open_workspace-2ea44f)](https://invariant-reliability-qx5bevynqnj.qoder.website)
+[![Live demo](https://img.shields.io/badge/live_demo-open_workspace-2ea44f)](https://invariant-ebon.vercel.app)
 
-**[Open the live demo →](https://invariant-reliability-qx5bevynqnj.qoder.website)**
+**[Open the live demo →](https://invariant-ebon.vercel.app)**
 
 The hosted demo is a complete, backend-free workspace running entirely in your browser. Register an API, upload an OpenAPI contract, inspect a real semantic diff, trace consumer impact, work an incident, and ask the reliability copilot — no account required.
 
@@ -383,30 +383,29 @@ Output is `dist/client` with an `index.html` SPA shell. Deploy it to any static 
 
 ### Vercel static demo (clean project link)
 
-`vercel.demo.json` builds the backend-free demo and serves `dist/client` with an SPA fallback, so Vercel exposes it at the project address (for example `https://invariant.vercel.app`):
+The included `vercel.json` builds the backend-free demo and serves `dist/client` with an SPA fallback, so Vercel exposes it at the project address:
 
 ```bash
 npx vercel login
-npx vercel --prod --local-config vercel.demo.json --project invariant
+npx vercel --prod --yes --project invariant
 ```
 
-Use `vercel.json` instead when deploying the full Supabase-backed product below.
+Live deployment: [invariant-ebon.vercel.app](https://invariant-ebon.vercel.app)
 
 ### Vercel (full product)
 
-1. Apply all migrations to the production Supabase project.
-2. Import this repository into Vercel, or use the Vercel CLI.
-3. Configure the production environment variables. The included `vercel.json` runs `npm run build` and deploys `.vercel/output`.
-4. Add the deployed origin and `/auth` to Supabase Auth's allowed redirect URLs. Google OAuth returns users to `/dashboard`.
-5. Configure Vault secrets if scheduled monitoring is enabled.
-6. Add GitHub and AI credentials only if those integrations are required.
+For a Git-connected deployment with the Supabase backend, replace `vercel.json` with `vercel.full.json` in the deployment branch (it runs `npm run build` and deploys `.vercel/output`), or deploy the prebuilt output directly:
 
-For a prebuilt CLI deployment:
+1. Apply all migrations to the production Supabase project.
+2. Configure the production environment variables.
+3. Add the deployed origin and `/auth` to Supabase Auth's allowed redirect URLs. Google OAuth returns users to `/dashboard`.
+4. Configure Vault secrets if scheduled monitoring is enabled.
+5. Add GitHub and AI credentials only if those integrations are required.
 
 ```bash
 npm ci
-vercel build
-vercel deploy --prebuilt --prod
+npm run build
+npx vercel deploy --prebuilt --prod
 ```
 
 ### Cloudflare Workers
