@@ -381,7 +381,18 @@ Output is `dist/client` with an `index.html` SPA shell. Deploy it to any static 
 - Blocks `VITE_*` environment inlining (`envPrefix: "DEMO_"`), so no Supabase configuration ships with the demo
 - Runs the real semantic diff engine, so uploaded specs are genuinely compared and classified
 
-### Vercel
+### Vercel static demo (clean project link)
+
+`vercel.demo.json` builds the backend-free demo and serves `dist/client` with an SPA fallback, so Vercel exposes it at the project address (for example `https://invariant.vercel.app`):
+
+```bash
+npx vercel login
+npx vercel --prod --local-config vercel.demo.json --project invariant
+```
+
+Use `vercel.json` instead when deploying the full Supabase-backed product below.
+
+### Vercel (full product)
 
 1. Apply all migrations to the production Supabase project.
 2. Import this repository into Vercel, or use the Vercel CLI.
@@ -421,6 +432,10 @@ Configure `SUPABASE_SERVICE_ROLE_KEY` in the host's server-side environment befo
 | AI analysis is unavailable            | Confirm `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, provider availability, and remaining credits.              |
 | Scheduled monitoring does not run     | Confirm the Vault secret names, HTTPS monitor URL, matching application secret, and `pg_net` delivery logs. |
 | A spec URL is rejected                | Confirm it is public HTTPS on port 443 and does not resolve to a private or reserved address.               |
+
+## License
+
+MIT © 2026 Lakshay Singh.
 
 ## Roadmap
 
