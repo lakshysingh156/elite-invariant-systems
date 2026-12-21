@@ -1,13 +1,24 @@
-# Invariant
+<div align="center">
 
-**API contract intelligence, consumer impact, and runtime reliability in one workspace.**
+# Invariant.
 
-[![Quality checks](https://github.com/lakshysingh156/elite-invariant-systems/actions/workflows/test.yml/badge.svg)](https://github.com/lakshysingh156/elite-invariant-systems/actions/workflows/test.yml)
-[![Live demo](https://img.shields.io/badge/live_demo-open_workspace-2ea44f)](https://invariant-ebon.vercel.app)
+**Your APIs evolve. Invariant shows you what could break.**
 
-**[Open the live demo →](https://invariant-ebon.vercel.app)**
+OpenAPI contract intelligence, consumer blast-radius mapping, runtime reliability, and reviewable migration plans in one workspace.
 
-The hosted demo is a complete, backend-free workspace running entirely in your browser. Register an API, upload an OpenAPI contract, inspect a real semantic diff, trace consumer impact, work an incident, and ask the reliability copilot — no account required.
+[![Open live demo](https://img.shields.io/badge/LIVE_DEMO-open_workspace-0a84ff?style=for-the-badge&logo=vercel&logoColor=white)](https://invariant-ebon.vercel.app)
+
+[![Quality checks](https://github.com/lakshysingh156/elite-invariant-systems/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/lakshysingh156/elite-invariant-systems/actions/workflows/test.yml)
+[![License](https://img.shields.io/badge/license-MIT-22c55e?style=flat-square)](./LICENSE)
+[![React](https://img.shields.io/badge/React-19-149eca?style=flat-square&logo=react&logoColor=white)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white)](./tsconfig.json)
+[![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20Auth-3ecf8e?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com)
+
+</div>
+
+![Invariant — API contract and runtime reliability](./public/screenshots/landing.png)
+
+**[Open the live demo →](https://invariant-ebon.vercel.app)** — a complete, backend-free workspace running entirely in your browser. Register an API, upload an OpenAPI contract, inspect a real semantic diff, trace consumer impact, work an incident, and ask the reliability copilot. No account required.
 
 Invariant helps engineering teams answer three questions before a customer finds the answer:
 
@@ -32,15 +43,26 @@ Demo data lives in memory. **Reset demo** in the top strip restores the sample w
 
 ## Screenshots
 
-| Landing — dark                                                           | Landing — light                                                                 | Landing — mobile                                                             |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| ![Invariant landing page in dark mode](./public/screenshots/landing.png) | ![Invariant landing page in light mode](./public/screenshots/landing-light.png) | ![Invariant landing page on mobile](./public/screenshots/landing-mobile.png) |
+| Landing — dark                                                           | Landing — light                                                                 |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| ![Invariant landing page in dark mode](./public/screenshots/landing.png) | ![Invariant landing page in light mode](./public/screenshots/landing-light.png) |
 
-| Authentication — dark                                                          | Authentication — light                                                                |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| ![Supabase-powered authentication in dark mode](./public/screenshots/auth.png) | ![Supabase-powered authentication in light mode](./public/screenshots/auth-light.png) |
+| Demo workspace — dark                                                              | Demo workspace — light                                                                    |
+| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| ![Reliability overview dashboard in dark mode](./public/screenshots/dashboard.png) | ![Reliability overview dashboard in light mode](./public/screenshots/dashboard-light.png) |
 
-![Consumer impact and blast-radius graph](./public/screenshots/reliability-graph.png)
+| Contract intelligence                                                               | Reliability graph                                                                     |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| ![Semantic OpenAPI diff with classified changes](./public/screenshots/contract.png) | ![Consumer impact and blast-radius graph](./public/screenshots/reliability-graph.png) |
+
+<details>
+<summary><strong>More screenshots</strong> — mobile landing and full-product authentication</summary>
+
+| Landing — mobile                                                             | Authentication — dark                                                          | Authentication — light                                                                |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| ![Invariant landing page on mobile](./public/screenshots/landing-mobile.png) | ![Supabase-powered authentication in dark mode](./public/screenshots/auth.png) | ![Supabase-powered authentication in light mode](./public/screenshots/auth-light.png) |
+
+</details>
 
 ## Features
 
@@ -359,7 +381,7 @@ npm run build:demo
 npm audit --omit=dev --audit-level=high
 ```
 
-The test suite covers semantic diffing, SSRF defenses, canonical fingerprints, migration plans, token handling, metric aggregation, consumer matching, and runtime drift. GitHub Actions runs the same checks on pushes and pull requests to `main`.
+The test suite covers semantic diffing, SSRF defenses, canonical fingerprints, migration plans, token handling, metric aggregation, consumer matching, and runtime drift. GitHub Actions runs the same checks on pushes and pull requests to `main`. See [CONTRIBUTING.md](./CONTRIBUTING.md) for local setup and contribution guidelines.
 
 ## Deployment
 

@@ -95,10 +95,30 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Detect API contract & runtime drift, map blast radius, and investigate incidents with an AI copilot — before production does.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Invariant" },
+      { property: "og:url", content: "https://invariant-ebon.vercel.app" },
+      { property: "og:image", content: "https://invariant-ebon.vercel.app/og-image.png" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      {
+        property: "og:image:alt",
+        content: "Invariant — Your APIs evolve. Invariant shows you what could break.",
+      },
       { name: "twitter:card", content: "summary_large_image" },
+      {
+        name: "twitter:title",
+        content: "Invariant. — API contract and runtime reliability",
+      },
+      {
+        name: "twitter:description",
+        content:
+          "Compare OpenAPI versions semantically, map affected consumers, analyze runtime latency and errors, and export reviewable migration plans.",
+      },
+      { name: "twitter:image", content: "https://invariant-ebon.vercel.app/og-image.png" },
       { name: "theme-color", content: "#0d0e10" },
     ],
     links: [
+      { rel: "canonical", href: "https://invariant-ebon.vercel.app" },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
